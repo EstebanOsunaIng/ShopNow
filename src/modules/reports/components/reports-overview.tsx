@@ -66,7 +66,7 @@ export function ReportsOverview() {
           </TableBody>
         </Table>
       </Section>
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Section title="Métodos de pago" description="Total cobrado por método">
           <BarList items={data.payments.map((p) => ({ id: p.method, label: PAYMENT_METHOD[p.method].label, value: p.total, hint: `${p.count} ventas` }))} />
         </Section>

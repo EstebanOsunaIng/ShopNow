@@ -54,7 +54,7 @@ export function SupplierFormDialog({ supplier, trigger }: { supplier?: Supplier;
           <DialogTitle>{supplier ? "Editar proveedor" : "Nuevo proveedor"}</DialogTitle>
           <DialogDescription>Datos de contacto y condiciones de abastecimiento.</DialogDescription>
         </DialogHeader>
-        <form id="supplier-form" onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate>
+        <form id="supplier-form" onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-3 sm:grid-cols-2" noValidate>
           <Field label="Razón social" htmlFor="sup-name" error={errors.name?.message} required className="sm:col-span-2">
             <Input {...describedBy("sup-name", errors.name?.message)} {...register("name")} />
           </Field>

@@ -58,7 +58,7 @@ export function CustomerDetail({ id }: { id: string }) {
         <StatCard label="Frecuencia de compra" value={metrics.frequencyDays !== null ? `Cada ${metrics.frequencyDays} días` : "—"} hint={metrics.frequencyDays === null ? "Requiere 2 o más compras" : undefined} />
         <StatCard label="Última compra" value={metrics.lastPurchase ? formatDate(metrics.lastPurchase) : "—"} hint={`${metrics.orders} pedidos en línea`} />
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
         <div className="space-y-4">
           <Section title="Contacto">
             <DetailList items={[

@@ -48,7 +48,7 @@ export function OrderDetail({ id }: { id: string }) {
           No hay existencias suficientes para {shortages.map((s) => `${s.productName} (${s.variantLabel})`).join(", ")}. Confirmar no será posible hasta reponer inventario.
         </p>
       ) : null}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           <Section title="Productos" flush>
             <Table>
@@ -82,7 +82,7 @@ export function OrderDetail({ id }: { id: string }) {
               <div className="flex justify-between text-base font-semibold"><dt>Total</dt><dd className="tabular">{formatMoney(order.total)}</dd></div>
             </dl>
           </Section>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Section title="Entrega y pago">
               <DetailList items={[
                 { label: "Forma de entrega", value: order.deliveryMethod === "pickup" ? "Recoge en tienda" : "Domicilio" },

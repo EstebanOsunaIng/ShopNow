@@ -44,7 +44,7 @@ export default function Home() {
           Explora las tres áreas del producto con datos ficticios de la boutique Casa Olivo. Todas las operaciones son simuladas.
         </p>
         <DemoNotice className="mt-6 max-w-2xl" />
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
           {AREAS.map((area) => (
             <Link key={area.href} href={area.href} className="group flex flex-col rounded-lg border bg-card p-5 shadow-xs transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
               <area.icon className="size-5 text-primary" aria-hidden />

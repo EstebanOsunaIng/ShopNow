@@ -81,7 +81,7 @@ export function StorefrontShell({ slug, children }: { slug: string; children: Re
       </Sheet>
       <main className="flex-1">{children}</main>
       <footer className="mt-16 border-t border-black/5 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
+        <div className="mx-auto grid grid-cols-1 max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
           <div>
             <p className="font-display text-lg font-semibold">{store.name}</p>
             <p className="mt-2 text-sm text-neutral-600">{store.tagline}</p>

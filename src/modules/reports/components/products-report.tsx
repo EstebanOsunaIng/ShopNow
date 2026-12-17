@@ -58,7 +58,7 @@ export function ProductsReport() {
       <PageHeader title="Productos y categorías" description="Productos más vendidos, rendimiento por categoría y referencias sin movimiento." actions={<ExportButton rows={data.ranking.length} />} />
       <ReportsNav />
       <div className="mb-4 flex justify-end"><PeriodFilter value={period} onChange={setPeriod} /></div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
           <DataTable rows={data.ranking} columns={columns} getRowId={(r) => r.productId} initialSort={{ id: "units", desc: true }} emptyTitle="Sin ventas en el periodo" />
         </div>

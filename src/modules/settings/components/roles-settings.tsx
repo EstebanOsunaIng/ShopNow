@@ -25,7 +25,7 @@ export function RolesSettings() {
     <>
       <PageHeader title="Configuración" description="Qué puede hacer cada rol dentro de la tienda." />
       <SettingsNav />
-      <div className="mb-4 grid gap-3 md:grid-cols-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         {ROLES.map((r) => (
           <div key={r} className="rounded-lg border bg-card p-4 shadow-xs">
             <div className="flex items-center justify-between">

@@ -60,7 +60,7 @@ export function StorefrontProduct({ slug, id }: { slug: string; id: string }) {
         <Link href={`/shop/${slug}/catalog?cat=${category?.slug}`} className="hover:underline">{category?.name}</Link><ChevronRight className="size-3" aria-hidden />
         <span className="text-neutral-700">{product.name}</span>
       </nav>
-      <div className="grid gap-8 md:grid-cols-2 md:gap-12">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
         <div>
           <GarmentArt glyph={product.glyph} tone={shownImage.tone} label={`${product.name} ${shownImage.label}`} className="aspect-[4/5] w-full rounded-lg" />
           <div className="mt-3 grid grid-cols-5 gap-2">

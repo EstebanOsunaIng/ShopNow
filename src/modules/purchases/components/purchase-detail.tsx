@@ -120,7 +120,7 @@ export function PurchaseDetail({ id }: { id: string }) {
           </>
         }
       />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
           <Section title="Productos" description={`${progress.received} de ${progress.ordered} unidades recibidas`} flush>
             <div className="px-4 pt-3">

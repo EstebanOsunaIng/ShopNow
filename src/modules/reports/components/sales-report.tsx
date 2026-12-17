@@ -52,7 +52,7 @@ export function SalesReport() {
         <StatCard label="Transacciones" value={formatNumber(data.kpis.transactions)} delta={delta(data.kpis.transactions, data.prevKpis.transactions)} hint="vs. anterior" />
         <StatCard label="Margen bruto" value={formatPercent(data.kpis.revenue ? data.kpis.grossProfit / data.kpis.revenue : 0)} hint="Utilidad bruta / ingresos" />
       </div>
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Section title="Tendencia" description="Ingresos y utilidad bruta estimada">
           <TrendChart data={data.series} xKey="label" series={[{ key: "revenue", label: "Ingresos", color: "var(--chart-1)" }, { key: "grossProfit", label: "Utilidad bruta", color: "var(--chart-2)" }]} />
         </Section>

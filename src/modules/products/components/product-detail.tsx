@@ -96,7 +96,7 @@ export function ProductDetail({ id }: { id: string }) {
         </TabsList>
 
         <TabsContent value="summary" className="mt-4">
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,420px)_1fr]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,420px)_1fr]">
             <Section>
               <GarmentArt glyph={product.glyph} tone={image.tone} label={image.label} showLabel className="w-full rounded-lg" />
               <div className="mt-3 grid grid-cols-5 gap-2" role="tablist" aria-label="Imágenes">

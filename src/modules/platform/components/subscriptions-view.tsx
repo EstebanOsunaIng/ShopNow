@@ -65,13 +65,13 @@ export function SubscriptionsView() {
     <div className="space-y-6">
       <PageHeader title="Suscripciones y planes" description="Planes disponibles y estado de facturación de cada tienda. Los cobros son simulados." />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="MRR" value={formatMoney(mrr)} hint="Suscripciones activas y con pago vencido" />
         <StatCard label="Pagos vencidos" value={formatNumber(pastDue.length)} hint={pastDue.length ? formatMoney(pastDue.reduce((a, s) => a + s.amount, 0)) + " por cobrar" : "Todo al día"} />
         <StatCard label="En periodo de prueba" value={formatNumber(subscriptions.filter((s) => s.status === "trialing").length)} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {plans.map((plan) => {
           const count = stores.filter((s) => s.planId === plan.id).length
           return (

@@ -59,7 +59,7 @@ export function ReturnDialog({ sale }: { sale: Sale }) {
             )
           })}
         </ul>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="ret-reason">Motivo *</Label>
             <Textarea id="ret-reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ej. cambio de talla, defecto de fábrica" />

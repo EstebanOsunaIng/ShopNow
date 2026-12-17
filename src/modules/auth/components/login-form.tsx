@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
@@ -25,10 +25,11 @@ type Values = z.infer<typeof schema>
 export function LoginForm() {
   const router = useRouter()
   const [show, setShow] = useState(false)
-  const { register, handleSubmit, setValue, watch, formState: { errors, isSubmitting } } = useForm<Values>({
+  const { register, handleSubmit, setValue, control, formState: { errors, isSubmitting } } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { email: "mariana@casaolivo.example", password: "demo-1234", remember: true },
   })
+  const remember = useWatch({ control, name: "remember" })
 
   async function onSubmit() {
     await new Promise((r) => setTimeout(r, 600))
@@ -53,7 +54,7 @@ export function LoginForm() {
         </Field>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Checkbox id="remember" checked={watch("remember")} onCheckedChange={(v) => setValue("remember", v === true)} />
+            <Checkbox id="remember" checked={remember} onCheckedChange={(v) => setValue("remember", v === true)} />
             <Label htmlFor="remember" className="text-sm font-normal">Recordarme</Label>
           </div>
           <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">¿Olvidaste tu contraseña?</Link>

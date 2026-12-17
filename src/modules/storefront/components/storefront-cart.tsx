@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { CheckCircle2, Loader2, MessageCircle, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react"
@@ -46,12 +46,12 @@ export function StorefrontCart({ slug }: { slug: string }) {
   const { setQuantity, remove, clear, setShopper } = useCartStore()
   const { run, pending } = useAction()
   const [placed, setPlaced] = useState<Order | null>(null)
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<Values>({
+  const { register, handleSubmit, control, setValue, formState: { errors } } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { name: "", email: "", phone: "", city: store?.city ?? "", deliveryMethod: "delivery", address: "", paymentMethod: "transfer", notes: "", consent: false },
   })
-  const delivery = watch("deliveryMethod")
-  const payment = watch("paymentMethod")
+  const delivery = useWatch({ control, name: "deliveryMethod" })
+  const payment = useWatch({ control, name: "paymentMethod" })
 
   if (!store) return null
 
@@ -115,7 +115,7 @@ export function StorefrontCart({ slug }: { slug: string }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <h1 className="font-display text-3xl font-semibold">Tu carrito</h1>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-8">
           <ul className="divide-y divide-black/5 rounded-lg bg-white ring-1 ring-black/5">
             {lines.map((l) => (
@@ -146,14 +146,14 @@ export function StorefrontCart({ slug }: { slug: string }) {
           <section aria-labelledby="checkout-data" className="rounded-lg bg-white p-5 ring-1 ring-black/5">
             <h2 id="checkout-data" className="font-display text-xl font-semibold">Tus datos</h2>
             <p className="mt-1 text-sm text-neutral-600">No necesitas crear una cuenta. Usaremos estos datos solo para gestionar tu pedido.</p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Nombre completo" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2"><Input autoComplete="name" {...describedBy("name", errors.name?.message)} {...register("name")} /></Field>
               <Field label="Correo" htmlFor="email" error={errors.email?.message} required><Input type="email" autoComplete="email" {...describedBy("email", errors.email?.message)} {...register("email")} /></Field>
               <Field label="Celular / WhatsApp" htmlFor="phone" error={errors.phone?.message} required><Input type="tel" autoComplete="tel" {...describedBy("phone", errors.phone?.message)} {...register("phone")} /></Field>
             </div>
             <fieldset className="mt-5">
               <legend className="mb-2 text-sm font-medium">Entrega</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {([["delivery", "Envío a domicilio", formatMoney(SHIPPING_FEE)], ["pickup", "Recoger en tienda", "Gratis"]] as const).map(([value, label, price]) => (
                   <label key={value} className={cn("flex cursor-pointer items-center justify-between rounded-md border border-black/10 px-3 py-3 text-sm", delivery === value && "border-[var(--brand)] ring-1 ring-[var(--brand)]")}>
                     <span className="flex items-center gap-2"><input type="radio" value={value} className="accent-[var(--brand)]" checked={delivery === value} onChange={() => setValue("deliveryMethod", value, { shouldValidate: true })} />{label}</span>
@@ -162,7 +162,7 @@ export function StorefrontCart({ slug }: { slug: string }) {
                 ))}
               </div>
             </fieldset>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Ciudad" htmlFor="city" error={errors.city?.message} required><Input autoComplete="address-level2" {...describedBy("city", errors.city?.message)} {...register("city")} /></Field>
               {delivery === "delivery" ? (
                 <Field label="Dirección" htmlFor="address" error={errors.address?.message} required><Input autoComplete="street-address" {...describedBy("address", errors.address?.message)} {...register("address")} /></Field>

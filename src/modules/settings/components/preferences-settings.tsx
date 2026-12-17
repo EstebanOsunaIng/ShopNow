@@ -71,14 +71,14 @@ export function PreferencesSettings() {
         }
       />
       <SettingsNav />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Section title="Catálogo virtual">
           <div className="divide-y">
             <ToggleRow id="p-out" label="Mostrar productos agotados" hint="Aparecen marcados como agotados y no se pueden agregar al carrito." checked={prefs.showOutOfStock} onChange={(v) => set("showOutOfStock", v)} />
             <ToggleRow id="p-count" label="Mostrar unidades disponibles" hint="Ej. “Quedan 2”. Útil para generar urgencia." checked={prefs.showStockCount} onChange={(v) => set("showStockCount", v)} />
             <ToggleRow id="p-account" label="Exigir cuenta para pedir" hint="Si está apagado, el cliente solo deja sus datos al enviar el pedido." checked={prefs.requireAccountToOrder} onChange={(v) => set("requireAccountToOrder", v)} />
           </div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5"><Label htmlFor="p-ship">Costo de domicilio (COP)</Label><Input id="p-ship" type="number" min={0} step={1000} value={prefs.shippingFee} onChange={(e) => set("shippingFee", Math.max(0, Number(e.target.value)))} /></div>
           </div>
         </Section>
@@ -104,7 +104,7 @@ export function PreferencesSettings() {
           </div>
         </Section>
         <Section title="Operación">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5"><Label htmlFor="p-min">Stock mínimo por defecto</Label><Input id="p-min" type="number" min={0} value={prefs.defaultMinStock} onChange={(e) => set("defaultMinStock", Math.floor(Number(e.target.value)))} /></div>
             <div className="space-y-1.5"><Label htmlFor="p-disc">Descuento máximo del vendedor (%)</Label><Input id="p-disc" type="number" min={0} max={30} value={prefs.sellerDiscountLimit} onChange={(e) => set("sellerDiscountLimit", Math.floor(Number(e.target.value)))} aria-invalid={prefs.sellerDiscountLimit > 30 ? true : undefined} /></div>
           </div>

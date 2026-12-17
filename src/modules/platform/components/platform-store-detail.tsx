@@ -59,14 +59,14 @@ export function PlatformStoreDetail({ id }: { id: string }) {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Ventas procesadas (30 días)" value={formatMoneyCompact(store.metrics.monthlyGMV)} hint="Agregado, sin detalle de transacciones" />
         <StatCard label="Pedidos y ventas (30 días)" value={formatNumber(store.metrics.orders30d)} />
         <StatCard label="Productos activos" value={formatNumber(store.metrics.activeProducts)} hint={plan ? `Límite del plan: ${formatNumber(plan.limits.products)}` : undefined} />
         <StatCard label="Usuarios" value={formatNumber(store.metrics.users)} hint={plan ? `Límite del plan: ${plan.limits.users}` : undefined} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-6">
           <Section title="Suscripción">
             {sub && plan ? (

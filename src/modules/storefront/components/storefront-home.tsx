@@ -28,7 +28,7 @@ export function StorefrontHome({ slug }: { slug: string }) {
 
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 md:py-16">
+      <section className="mx-auto grid grid-cols-1 max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 md:py-16">
         <div>
           <p className="text-xs font-medium tracking-[0.2em] text-[var(--brand)] uppercase">Nueva temporada</p>
           <h1 className="mt-3 font-display text-4xl leading-[1.05] font-semibold text-balance sm:text-5xl">{store.tagline}</h1>
@@ -72,7 +72,7 @@ export function StorefrontHome({ slug }: { slug: string }) {
       </section>
 
       <section className="mx-auto mt-14 max-w-6xl px-4 sm:px-6">
-        <div className="grid gap-6 rounded-lg bg-white p-6 ring-1 ring-black/5 sm:grid-cols-3 sm:p-8">
+        <div className="grid grid-cols-1 gap-6 rounded-lg bg-white p-6 ring-1 ring-black/5 sm:grid-cols-3 sm:p-8">
           {[
             { icon: ShoppingBag, title: "1. Elige tus prendas", text: "Selecciona talla, color y cantidad. Puedes revisar la disponibilidad en cada producto." },
             { icon: MessageCircle, title: "2. Envía tu pedido", text: "Déjanos tus datos. Confirmamos disponibilidad y forma de pago por WhatsApp." },
