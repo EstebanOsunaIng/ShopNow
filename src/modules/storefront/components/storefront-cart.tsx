@@ -19,7 +19,7 @@ import { services } from "@/services"
 import { SHIPPING_FEE } from "@/services/mock/commerce"
 import { isBackendEnabled } from "@/lib/supabase/client"
 import { computeTotals } from "@/modules/sales/domain/totals"
-import { variantLabel } from "@/modules/products/domain/variants"
+import { variantLabel, productPhoto } from "@/modules/products/domain/variants"
 import { PAYMENT_METHOD } from "@/config/labels"
 import { formatMoney } from "@/lib/format"
 import { useStorefront } from "./use-storefront"
@@ -126,7 +126,7 @@ export function StorefrontCart({ slug }: { slug: string }) {
           <ul className="divide-y divide-foreground/5 rounded-lg bg-card ring-1 ring-foreground/5">
             {lines.map((l) => (
               <li key={l.variantId} className="flex gap-4 p-4">
-                <Link href={`/shop/${slug}/product/${l.product.id}`} className="shrink-0"><GarmentArt glyph={l.product.glyph} tone={l.variant.colorHex} className="h-24 w-20" /></Link>
+                <Link href={`/shop/${slug}/product/${l.product.id}`} className="shrink-0"><GarmentArt glyph={l.product.glyph} tone={l.variant.colorHex} src={productPhoto(l.product)} className="h-24 w-20" /></Link>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex justify-between gap-2">
                     <div className="min-w-0">

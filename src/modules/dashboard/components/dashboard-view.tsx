@@ -15,7 +15,7 @@ import { PeriodFilter, periodFromDays, type PeriodValue } from "@/modules/report
 import { BarList, TrendChart } from "@/modules/reports/components/charts"
 import { computeKpis, dailySeries, delta, previousRange, topProducts } from "@/modules/reports/domain/analytics"
 import { stockLevel } from "@/modules/inventory/domain/stock"
-import { variantLabel } from "@/modules/products/domain/variants"
+import { variantLabel, productPhoto } from "@/modules/products/domain/variants"
 import { ActivityFeed } from "./activity-feed"
 import { useCollection, useCurrentUser } from "@/stores/demo-store"
 import { ORDER_STATUS } from "@/config/labels"
@@ -136,7 +136,7 @@ export function DashboardView() {
               const level = stockLevel(v)
               return (
                 <li key={v.id} className="flex items-center gap-3 px-4 py-2.5">
-                  <GarmentArt glyph={product.glyph} tone={v.colorHex} className="size-9 shrink-0" />
+                  <GarmentArt glyph={product.glyph} tone={v.colorHex} src={productPhoto(product)} className="size-9 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm">{product.name}</p>
                     <p className="text-xs text-muted-foreground">{variantLabel(v)}</p>

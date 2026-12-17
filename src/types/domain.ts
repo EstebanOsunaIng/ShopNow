@@ -118,6 +118,8 @@ export interface ProductImage {
   /** Placeholder tone (hex) used by the visual placeholder renderer */
   tone: string
   label: string
+  /** Real photo (Supabase Storage public URL or a local object URL in the demo) */
+  url?: string
 }
 
 export interface Product extends TenantScoped {

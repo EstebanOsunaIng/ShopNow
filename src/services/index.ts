@@ -3,6 +3,8 @@ import type { DemoDatabase } from "./demo-database"
 import { useDemoStore } from "@/stores/demo-store"
 import * as commerce from "./mock/commerce"
 import * as admin from "./mock/admin"
+import { intakeGarment } from "./mock/intake"
+import { DomainError } from "@/lib/errors"
 import { isBackendEnabled } from "@/lib/supabase/config"
 import { supabaseServices } from "./supabase/adapter"
 
@@ -35,6 +37,23 @@ const mockServices: Services = {
   },
   inventory: {
     registerMovement: (input) => run((db) => commerce.registerManualMovement(db, input)),
+    intakeGarments: async (plans, onProgress) => {
+      const results = []
+      for (const [index, plan] of plans.entries()) {
+        await wait(Math.min(LATENCY_MS, 120))
+        const { db, commit } = useDemoStore.getState()
+        try {
+          const photoUrl = plan.photo ? URL.createObjectURL(plan.photo) : null
+          const { patch, result } = intakeGarment(db, plan, userId(), photoUrl)
+          commit(patch)
+          results.push(result)
+        } catch (error) {
+          results.push({ key: plan.key, name: plan.name, ok: false, units: plan.units, error: error instanceof DomainError ? error.message : "Error inesperado." })
+        }
+        onProgress?.(index + 1)
+      }
+      return results
+    },
   },
   sales: {
     create: (input) => run((db) => commerce.createSale(db, input)),

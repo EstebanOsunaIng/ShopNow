@@ -9,6 +9,7 @@ import { ProductCard } from "./product-card"
 import { HeroWall } from "./hero-wall"
 import { isNew } from "../domain/catalog"
 import { DEMO_NOW } from "@/lib/demo-clock"
+import { productPhoto } from "@/modules/products/domain/variants"
 
 export function StorefrontHome({ slug }: { slug: string }) {
   const { store, products, variants, categories, availability } = useStorefront(slug)
@@ -37,7 +38,7 @@ export function StorefrontHome({ slug }: { slug: string }) {
             const sample = products.find((p) => p.categoryId === c.id)
             return (
               <Link key={c.id} href={`/shop/${slug}/catalog?cat=${c.slug}`} className="group w-36 shrink-0 sm:w-auto">
-                {sample ? <GarmentArt glyph={sample.glyph} tone={sample.images[sample.images.length > 2 ? 1 : 0].tone} label={c.name} className="aspect-square w-full" /> : null}
+                {sample ? <GarmentArt src={productPhoto(sample)} glyph={sample.glyph} tone={sample.images[sample.images.length > 2 ? 1 : 0].tone} label={c.name} className="aspect-square w-full" /> : null}
                 <p className="mt-2 text-sm font-medium group-hover:underline">{c.name}</p>
               </Link>
             )

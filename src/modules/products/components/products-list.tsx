@@ -26,6 +26,7 @@ import { formatMoney } from "@/lib/format"
 import { PRODUCT_STATUS } from "@/config/labels"
 import { productStock, productStockLevel, STOCK_LEVEL_LABEL, type StockLevel } from "@/modules/inventory/domain/stock"
 import type { Product } from "@/types/domain"
+import { productPhoto } from "@/modules/products/domain/variants"
 
 const LEVEL_TONE = { ok: "success", low: "warning", out: "danger" } as const
 
@@ -61,7 +62,7 @@ export function ProductsList() {
       sortValue: (p) => p.name,
       cell: (p) => (
         <div className="flex items-center gap-3">
-          <GarmentArt glyph={p.glyph} tone={p.images[0]?.tone ?? "#ddd"} className="size-10 shrink-0" />
+          <GarmentArt glyph={p.glyph} tone={p.images[0]?.tone ?? "#ddd"} src={productPhoto(p)} className="size-10 shrink-0" />
           <div className="min-w-0">
             <Link href={`/products/${p.id}`} className="block truncate font-medium hover:underline">{p.name}</Link>
             <span className="font-mono text-xs text-muted-foreground">{p.sku}</span>

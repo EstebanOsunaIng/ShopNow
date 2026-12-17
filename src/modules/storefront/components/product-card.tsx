@@ -40,8 +40,9 @@ export function ProductCard({ product, variants, availability, slug, badge }: Pr
   const sizes = sortBySize(variants.filter((v) => v.color === color))
   const label = soldOut ? "Agotado" : (badge ?? (isNew(product, DEMO_NOW) ? "Nuevo" : undefined))
   const href = `/shop/${slug}/product/${product.id}`
-  const front = product.images[0]
-  const back = product.images[1] ?? product.images[0]
+  const photos = product.images.filter((img) => img.url)
+  const front = photos[0] ?? product.images[0]
+  const back = photos.length > 0 ? (photos[1] ?? photos[0]) : (product.images[1] ?? product.images[0])
 
   function quickAdd(v: Variant) {
     add(slug, v.id, 1)
@@ -56,10 +57,11 @@ export function ProductCard({ product, variants, availability, slug, badge }: Pr
     <div className="group/card relative">
       <div className="relative overflow-hidden rounded-xl bg-card ring-1 ring-foreground/5">
         <Link href={href} className="block focus-visible:outline-none" aria-label={product.name}>
-          <GarmentArt glyph={product.glyph} tone={front.tone} label={product.name} className="aspect-[4/5] w-full rounded-none transition duration-500 group-hover/card:scale-[1.04]" />
+          <GarmentArt glyph={product.glyph} tone={front.tone} src={front.url} label={product.name} className="aspect-[4/5] w-full rounded-none transition duration-500 group-hover/card:scale-[1.04]" />
           <GarmentArt
             glyph={product.glyph}
             tone={back.tone}
+            src={back.url}
             label={`${product.name}, otra vista`}
             className="absolute inset-0 aspect-[4/5] w-full rounded-none opacity-0 transition duration-500 group-hover/card:scale-[1.04] group-hover/card:opacity-100"
           />

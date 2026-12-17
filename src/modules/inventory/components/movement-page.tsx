@@ -1,6 +1,8 @@
 "use client"
 
 import { useMemo } from "react"
+import Link from "next/link"
+import { Shirt } from "lucide-react"
 import { PageHeader } from "@/components/shared/page-header"
 import { Section } from "@/components/shared/section"
 import { useCollection } from "@/stores/demo-store"
@@ -23,6 +25,13 @@ export function MovementPage({ type }: { type: keyof typeof CONFIG }) {
     <>
       <PageHeader title={config.title} description={config.description} />
       <InventoryTabs />
+      {type === "entry" ? (
+        <p className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-dashed px-4 py-3 text-sm">
+          <Shirt className="size-4 text-muted-foreground" aria-hidden />
+          <span>¿Llegaron prendas nuevas? Ingrésalas con foto, nombre y tallas, o súbelas desde Excel.</span>
+          <Link href="/inventory/intake" className="font-medium text-highlight hover:underline">Ir a Ingreso de prendas</Link>
+        </p>
+      ) : null}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[440px_minmax(0,1fr)]">
         <MovementForm type={type} />
         <div>

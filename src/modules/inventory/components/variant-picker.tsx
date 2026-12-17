@@ -9,7 +9,7 @@ import { GarmentArt } from "@/components/shared/garment-art"
 import { useCollection } from "@/stores/demo-store"
 import { useLookups } from "@/hooks/use-lookups"
 import { matches } from "@/lib/search"
-import { variantLabel } from "@/modules/products/domain/variants"
+import { variantLabel, productPhoto } from "@/modules/products/domain/variants"
 import { cn } from "@/lib/utils"
 
 interface VariantPickerProps {
@@ -61,7 +61,7 @@ export function VariantPicker({ onSelect, excludeIds = [], label = "Agregar prod
                   onClick={() => { onSelect(v.id); setOpen(false); setQuery("") }}
                   className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
                 >
-                  <GarmentArt glyph={p.glyph} tone={v.colorHex} className="size-8 shrink-0" />
+                  <GarmentArt glyph={p.glyph} tone={v.colorHex} src={productPhoto(p)} className="size-8 shrink-0" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm">{p.name}</span>
                     <span className="block truncate text-xs text-muted-foreground">{variantLabel(v)} · <span className="font-mono">{v.sku}</span></span>

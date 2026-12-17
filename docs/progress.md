@@ -12,13 +12,22 @@ En curso: **Fase 2 · App conectada a Supabase (staging)**. Si las variables `NE
 
 Fase 1 · Análisis y diseño del backend (terminada): El modelo de datos, las políticas RLS y las funciones están escritos en `supabase/migrations/` y probados en un PostgreSQL local (`npm run db:test`). Ya están aplicados en el proyecto de pruebas `shopnow-staging` de Supabase (2026-12-17); la app sigue usando datos simulados hasta conectar el adaptador. Diseño y decisiones pendientes: `docs/backend/diseno-base-de-datos.md`.
 
+### Ingreso de prendas (2026-12-17)
+
+`/inventory/intake` permite ingresar prendas de dos formas:
+
+- **Una prenda:** foto, nombre y unidades por talla (precio y categoría opcionales).
+- **Cargue masivo:** Excel (`.xlsx`) con una fila por prenda (`Imagen`, `Nombre prenda`, una columna por talla, `Precio` y `Categoría` opcionales; también acepta el formato `Talla` + `Cantidad`). Las fotos se seleccionan junto con el Excel y se relacionan por el nombre del archivo indicado en `Imagen` (o por el nombre de la prenda). Hay plantilla descargable y vista previa con errores antes de confirmar.
+
+Reglas: si el nombre ya existe (sin importar mayúsculas ni tildes) se suman unidades a esa prenda y las tallas nuevas se agregan como variantes; las prendas nuevas reciben SKU automático y color "Único"; sin precio quedan inactivas. Las fotos se reducen a 1600 px en WebP en el navegador y se guardan en Supabase Storage (`product-images/<tienda>/<producto>/…`) con su fila en `product_images`. Cada prenda se guarda por separado: si una falla, las demás quedan guardadas y se informa cuál falló. No requirió migraciones.
+
 ## Estado por área (2026-12-17)
 
 | Área | Estado | Rutas |
 | --- | --- | --- |
 | Autenticación simulada | Completa | `/login`, `/register`, `/forgot-password`, `/select-store` |
 | Resumen | Completa | `/dashboard`, `/dashboard/activity` |
-| Inventario | Completa | `/inventory`, `/inventory/entries`, `/inventory/exits`, `/inventory/movements`, `/inventory/adjustments` |
+| Inventario | Completa | `/inventory`, `/inventory/intake`, `/inventory/entries`, `/inventory/exits`, `/inventory/movements`, `/inventory/adjustments` |
 | Productos | Completa | `/products`, `/products/new`, `/products/[id]`, `/products/[id]/edit` |
 | Proveedores y compras | Completa | `/suppliers`, `/purchases`, `/purchases/[id]` |
 | Ventas y POS | Completa | `/sales`, `/sales/pos`, `/sales/[id]`, `/sales/returns` |
@@ -49,7 +58,7 @@ No hay pruebas unitarias ni e2e de la interfaz todavía.
 Con Supabase (Fase 2):
 - Invitar usuarios por correo aún no está disponible (necesita una función de servidor con la clave privada). La persona se registra y luego se le asigna el rol.
 - Tras cada operación se recargan todos los datos de la tienda; suficiente para tiendas pequeñas, se optimizará con recargas parciales.
-- Fotos de productos: aún se muestran ilustraciones por color; la subida a Storage queda para la siguiente iteración.
+- Fotos de productos: se suben desde Ingreso de prendas (una foto por prenda). Editar o cambiar la foto desde el formulario de producto aún no está disponible.
 - El correo de confirmación de Supabase gratuito tiene un límite bajo de envíos por hora; para producción se necesita un SMTP propio.
 - `place_order` es público: falta captcha/límite de intentos antes de producción.
 
