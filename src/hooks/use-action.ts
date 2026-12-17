@@ -11,12 +11,16 @@ import { DomainError } from "@/lib/errors"
 export function useAction() {
   const [pending, setPending] = useState(false)
 
-  async function run<T>(fn: () => Promise<T>, success?: string | ((result: T) => string)): Promise<T | undefined> {
+  /**
+   * Resolves to the service result, `true` for void services, or `undefined`
+   * when the operation failed (so callers can simply check truthiness).
+   */
+  async function run<T>(fn: () => Promise<T>, success?: string | ((result: T) => string)): Promise<(T extends void ? true : T) | undefined> {
     setPending(true)
     try {
       const result = await fn()
       if (success) toast.success(typeof success === "function" ? success(result) : success, { description: "Operación simulada en el prototipo." })
-      return result
+      return (result === undefined ? true : result) as T extends void ? true : T
     } catch (error) {
       if (error instanceof DomainError) toast.error(error.message)
       else {
