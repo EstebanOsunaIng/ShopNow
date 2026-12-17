@@ -116,7 +116,7 @@ export function CashRegisterView() {
             <StatCard label="Ventas en efectivo" value={formatMoney(summary.cashSales)} />
             <StatCard label="Egresos" value={formatMoney(summary.expenses + summary.refunds)} hint={summary.income ? `Ingresos ${formatMoney(summary.income)}` : undefined} />
           </div>
-          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
             <Section title="Movimientos del turno" flush>
               <Table>
                 <TableHeader><TableRow><TableHead>Hora</TableHead><TableHead>Tipo</TableHead><TableHead>Concepto</TableHead><TableHead className="hidden sm:table-cell">Método</TableHead><TableHead className="text-right">Valor</TableHead></TableRow></TableHeader>

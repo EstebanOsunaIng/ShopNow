@@ -56,7 +56,7 @@ export function CustomerFormDialog({ customer, trigger }: { customer?: Customer;
           <DialogTitle>{customer ? "Editar cliente" : "Nuevo cliente"}</DialogTitle>
           <DialogDescription>Solicita solo los datos necesarios y con autorización del cliente.</DialogDescription>
         </DialogHeader>
-        <form id="customer-form" onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate>
+        <form id="customer-form" onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-3 sm:grid-cols-2" noValidate>
           <Field label="Nombre completo" htmlFor="c-name" error={errors.name?.message} required className="sm:col-span-2">
             <Input autoComplete="off" {...describedBy("c-name", errors.name?.message)} {...register("name")} />
           </Field>

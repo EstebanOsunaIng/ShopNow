@@ -2,7 +2,7 @@ import { BrandLogo } from "@/components/shared/brand"
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,560px)]">
+    <div className="grid grid-cols-1 min-h-dvh lg:grid-cols-[1fr_minmax(0,560px)]">
       <div className="flex flex-col px-6 py-6 sm:px-10">
         <BrandLogo />
         <div className="flex flex-1 items-center justify-center py-10">

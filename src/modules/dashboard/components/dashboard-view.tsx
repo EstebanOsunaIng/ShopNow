@@ -99,7 +99,7 @@ export function DashboardView() {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Section title="Ventas por fecha" description="Ingresos y utilidad bruta estimada por día" className="xl:col-span-2">
           <TrendChart
             data={data.series}
@@ -122,7 +122,7 @@ export function DashboardView() {
         </Section>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Section
           title="Alertas de inventario"
           description={`${data.lowStock.length} variantes con stock bajo o agotado`}

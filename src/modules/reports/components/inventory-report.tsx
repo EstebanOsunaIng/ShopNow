@@ -61,7 +61,7 @@ export function InventoryReport() {
         <StatCard label="Variantes con alerta" value={String(data.alerts.length)} hint="Stock bajo o agotado" />
         <StatCard label="Agotadas" value={String(data.alerts.filter((v) => v.stock === 0).length)} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Section title="Valorización por categoría" description="Costo de las existencias actuales">
           <BarList items={data.valuation.map((v) => ({ id: v.id, label: v.name, value: v.cost, hint: `${v.units} u.` }))} />
         </Section>
@@ -82,7 +82,7 @@ export function InventoryReport() {
           </Table>
         </Section>
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Section title="Cobertura de inventario" description="Días que duraría el stock al ritmo de venta del periodo" flush>
           <div className="max-h-96 overflow-y-auto">
             <Table>

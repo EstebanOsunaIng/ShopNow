@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { Loader2 } from "lucide-react"
@@ -33,11 +33,12 @@ function slugify(value: string) {
 
 export function RegisterForm() {
   const router = useRouter()
-  const { register, handleSubmit, setValue, watch, formState: { errors, isSubmitting } } = useForm<Values>({
+  const { register, handleSubmit, setValue, control, formState: { errors, isSubmitting } } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { ownerName: "", storeName: "", slug: "", email: "", password: "", confirm: "", terms: false },
   })
-  const slug = watch("slug")
+  const slug = useWatch({ control, name: "slug" })
+  const terms = useWatch({ control, name: "terms" })
 
   async function onSubmit(values: Values) {
     await new Promise((r) => setTimeout(r, 700))
@@ -71,7 +72,7 @@ export function RegisterForm() {
         <Field label="Correo electrónico" htmlFor="email" error={errors.email?.message} required>
           <Input type="email" autoComplete="email" {...describedBy("email", errors.email?.message)} {...register("email")} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Contraseña" htmlFor="password" error={errors.password?.message} required>
             <Input type="password" autoComplete="new-password" {...describedBy("password", errors.password?.message)} {...register("password")} />
           </Field>
@@ -81,7 +82,7 @@ export function RegisterForm() {
         </div>
         <div>
           <div className="flex items-start gap-2">
-            <Checkbox id="terms" className="mt-0.5" checked={watch("terms")} onCheckedChange={(v) => setValue("terms", v === true, { shouldValidate: true })} aria-invalid={errors.terms ? true : undefined} />
+            <Checkbox id="terms" className="mt-0.5" checked={terms} onCheckedChange={(v) => setValue("terms", v === true, { shouldValidate: true })} aria-invalid={errors.terms ? true : undefined} />
             <Label htmlFor="terms" className="text-sm leading-snug font-normal">Acepto los términos del servicio y la política de tratamiento de datos (documentos pendientes de definir).</Label>
           </div>
           {errors.terms ? <p role="alert" className="mt-1 text-xs text-danger">{errors.terms.message}</p> : null}

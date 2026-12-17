@@ -40,7 +40,7 @@ export function ReturnsList() {
   return (
     <>
       <PageHeader title="Devoluciones" description="Cambios y devoluciones con motivo, estado de la prenda y movimiento de inventario asociado." back={{ href: "/sales", label: "Ventas" }} />
-      <div className="mb-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid grid-cols-2 gap-3">
           <StatCard label="Devoluciones registradas" value={String(returns.length)} />
           <StatCard label="Valor reembolsado" value={formatMoney(returns.reduce((a, r) => a + r.amount, 0))} />

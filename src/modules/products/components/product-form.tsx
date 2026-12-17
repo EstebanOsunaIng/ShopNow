@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useFieldArray, useForm } from "react-hook-form"
+import { useFieldArray, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { ImagePlus, Loader2, Plus, Trash2, Wand2 } from "lucide-react"
@@ -78,7 +78,7 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
   const { run, pending } = useAction()
   const isEdit = Boolean(product)
 
-  const { register, handleSubmit, control, watch, setValue, getValues, formState: { errors } } = useForm<Values>({
+  const { register, handleSubmit, control, setValue, getValues, formState: { errors } } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: product
       ? {
@@ -94,16 +94,19 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
         }
       : { name: "", description: "", categoryId: "", sku: "", cost: 0, price: 0, status: "active", featured: false, variants: [] },
   })
+  const price = useWatch({ control, name: "price" })
+  const cost = useWatch({ control, name: "cost" })
+  const sku = useWatch({ control, name: "sku" })
+  const watchedVariants = useWatch({ control, name: "variants" })
+  const categoryId = useWatch({ control, name: "categoryId" })
+  const status = useWatch({ control, name: "status" })
+  const featured = useWatch({ control, name: "featured" })
   const { fields, append, remove, replace } = useFieldArray({ control, name: "variants", keyName: "key" })
 
   const [sizes, setSizes] = useState<string[]>(() => [...new Set(existingVariants.map((v) => v.size))])
   const [colors, setColors] = useState<string[]>(() => [...new Set(existingVariants.map((v) => v.color))])
   const [gallery, setGallery] = useState<string[]>([])
   const fileRef = useRef<HTMLInputElement>(null)
-  const price = watch("price")
-  const cost = watch("cost")
-  const sku = watch("sku")
-  const watchedVariants = watch("variants")
   const margin = marginOf(Number(price) || 0, Number(cost) || 0)
   const glyph = product?.glyph ?? "shirt"
   const nextSerial = useMemo(() => allVariants.length + 500, [allVariants.length])
@@ -174,10 +177,10 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
         }
       />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
           <Section title="Información general">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Nombre" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2">
                 <Input {...describedBy("name", errors.name?.message)} {...register("name")} placeholder="Ej. Blusa Lino Aurora" />
               </Field>
@@ -185,7 +188,7 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
                 <Textarea rows={4} {...describedBy("description", errors.description?.message)} {...register("description")} />
               </Field>
               <Field label="Categoría" htmlFor="categoryId" error={errors.categoryId?.message} required>
-                <Select value={watch("categoryId")} onValueChange={(v) => setValue("categoryId", v, { shouldValidate: true })}>
+                <Select value={categoryId} onValueChange={(v) => setValue("categoryId", v, { shouldValidate: true })}>
                   <SelectTrigger id="categoryId" className="w-full" aria-invalid={errors.categoryId ? true : undefined}><SelectValue placeholder="Selecciona" /></SelectTrigger>
                   <SelectContent>
                     {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -199,7 +202,7 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
           </Section>
 
           <Section title="Precios" description="Valores en pesos colombianos, IVA incluido en el precio de venta.">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Field label="Precio de compra (costo)" htmlFor="cost" error={errors.cost?.message} required>
                 <Input type="number" inputMode="numeric" min={0} step={100} {...describedBy("cost", errors.cost?.message)} {...register("cost", { valueAsNumber: true })} />
               </Field>
@@ -218,7 +221,7 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
 
           <Section title="Variantes" description="Cada combinación de talla y color tiene su propio SKU, código de barras y existencias.">
             <div className="space-y-4">
-              <div className="grid gap-4 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <fieldset>
                   <legend className="mb-2 text-[13px] font-medium">Tallas</legend>
                   <div className="space-y-2">
@@ -256,7 +259,7 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
               ) : null}
 
               {fields.length > 0 ? (
-                <div className="overflow-x-auto rounded-md border">
+                <div className="relative overflow-x-auto rounded-md border">
                   <table className="w-full min-w-[720px] text-sm">
                     <thead className="bg-muted/40 text-left text-xs text-muted-foreground uppercase">
                       <tr>
@@ -324,14 +327,14 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
                   <Label htmlFor="status">Activo</Label>
                   <p className="text-xs text-muted-foreground">Visible en POS y tienda virtual.</p>
                 </div>
-                <Switch id="status" checked={watch("status") === "active"} onCheckedChange={(v) => setValue("status", v ? "active" : "inactive")} />
+                <Switch id="status" checked={status === "active"} onCheckedChange={(v) => setValue("status", v ? "active" : "inactive")} />
               </div>
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <Label htmlFor="featured">Destacado</Label>
                   <p className="text-xs text-muted-foreground">Aparece en el inicio de la tienda.</p>
                 </div>
-                <Switch id="featured" checked={watch("featured")} onCheckedChange={(v) => setValue("featured", v)} />
+                <Switch id="featured" checked={featured} onCheckedChange={(v) => setValue("featured", v)} />
               </div>
             </div>
           </Section>

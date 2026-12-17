@@ -106,7 +106,7 @@ export function StorefrontCatalog({ slug, initialCategory }: { slug: string; ini
           </Select>
         </div>
       </div>
-      <div className="mt-6 grid gap-8 lg:grid-cols-[200px_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[200px_1fr]">
         <aside className="hidden lg:block" aria-label="Filtros">{panel}</aside>
         <div>
           {results.length === 0 ? (

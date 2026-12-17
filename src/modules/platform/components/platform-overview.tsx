@@ -47,14 +47,14 @@ export function PlatformOverview() {
     <div className="space-y-6">
       <PageHeader title="Resumen de la plataforma" description="Indicadores agregados de todas las tiendas. Los datos son simulados." />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Tiendas activas" value={`${kpis.activeStores} de ${kpis.totalStores}`} icon={Store} hint={`${kpis.trialStores} en prueba · ${kpis.suspendedStores} suspendida${kpis.suspendedStores === 1 ? "" : "s"}`} />
         <StatCard label="Ingreso recurrente mensual (MRR)" value={formatMoney(kpis.mrr)} icon={TrendingUp} hint="Suscripciones activas y con pago vencido" />
         <StatCard label="Ventas procesadas (30 días)" value={formatMoneyCompact(kpis.gmv30d)} icon={Banknote} hint="Ventas de las tiendas, no ingreso de la plataforma" />
         <StatCard label="Pedidos y ventas (30 días)" value={formatNumber(kpis.orders30d)} icon={ShoppingBag} hint="Suma de todas las tiendas" />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <Section title="Ingreso recurrente mensual" description="MRR al cierre de cada mes, calculado a partir de las suscripciones.">
           <TrendChart data={history} xKey="month" series={[{ key: "mrr", label: "MRR", color: "var(--chart-1)" }]} height={240} />
         </Section>
@@ -79,7 +79,7 @@ export function PlatformOverview() {
         </Section>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Section title="Ventas procesadas por tienda" description="Últimos 30 días, agregado por tienda.">
           <BarList items={gmvByStore} />
         </Section>

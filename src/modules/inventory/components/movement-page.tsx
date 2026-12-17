@@ -23,7 +23,7 @@ export function MovementPage({ type }: { type: keyof typeof CONFIG }) {
     <>
       <PageHeader title={config.title} description={config.description} />
       <InventoryTabs />
-      <div className="grid gap-4 xl:grid-cols-[440px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[440px_minmax(0,1fr)]">
         <MovementForm type={type} />
         <div>
           <Section title="Registros recientes" description={`${recent.length} movimientos de este tipo`} flush className="border-0 bg-transparent shadow-none">

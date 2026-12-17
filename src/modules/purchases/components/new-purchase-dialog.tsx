@@ -59,7 +59,7 @@ export function NewPurchaseDialog() {
           <DialogDescription>Las existencias solo aumentan cuando se confirma la recepción de la mercancía.</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Proveedor" htmlFor="po-supplier" required error={submitted && !supplierId ? "Selecciona un proveedor." : undefined}>
               <Select value={supplierId} onValueChange={setSupplierId}>
                 <SelectTrigger id="po-supplier" className="w-full" aria-invalid={submitted && !supplierId ? true : undefined}><SelectValue placeholder="Selecciona" /></SelectTrigger>
@@ -74,7 +74,7 @@ export function NewPurchaseDialog() {
             <VariantPicker onSelect={(id) => { const v = variantById.get(id)!; setLines((l) => [...l, { variantId: id, quantity: 6, unitCost: productById.get(v.productId)?.cost ?? 0 }]) }} excludeIds={lines.map((l) => l.variantId)} className="w-full" />
             {submitted && lines.length === 0 ? <p className="text-xs text-danger">Agrega al menos un producto.</p> : null}
             {lines.length > 0 ? (
-              <div className="overflow-x-auto rounded-md border">
+              <div className="relative overflow-x-auto rounded-md border">
                 <table className="w-full min-w-[520px] text-sm">
                   <thead className="bg-muted/40 text-left text-xs text-muted-foreground uppercase">
                     <tr><th className="px-3 py-2 font-medium">Producto</th><th className="px-3 py-2 font-medium">Cantidad</th><th className="px-3 py-2 font-medium">Costo unitario</th><th className="px-3 py-2 text-right font-medium">Subtotal</th><th /></tr>
