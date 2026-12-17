@@ -8,7 +8,7 @@
 - No se conecta ningún servicio de producción (Supabase, pasarelas, WhatsApp, DIAN, Vercel).
 - Cualquier cambio de fase requiere autorización explícita del propietario del proyecto.
 
-Siguiente fase prevista: **Fase 1 · Análisis y diseño del backend** (modelo de datos, RLS, contratos de servicios). No se crean migraciones sin aprobación.
+En curso: **Fase 1 · Análisis y diseño del backend**. El modelo de datos, las políticas RLS y las funciones están escritos en `supabase/migrations/` y probados en un PostgreSQL local (`npm run db:test`). **No se han aplicado en ningún proyecto de Supabase** y la app sigue usando datos simulados. Diseño y decisiones pendientes: `docs/backend/diseno-base-de-datos.md`.
 
 ## Estado por área (2026-12-17)
 
@@ -38,7 +38,9 @@ Siguiente fase prevista: **Fase 1 · Análisis y diseño del backend** (modelo d
 - Revisión en navegador (Playwright) a 1440 px y 390 px: sin errores de consola y sin desborde horizontal en móvil en las 47 rutas revisadas.
 - Flujos probados de punta a punta en el navegador: venta en POS (descuenta stock, crea movimiento y movimiento de caja), pedido desde la tienda virtual (aparece como pendiente en `/orders`), suspensión de tienda desde superadmin (queda en el registro de auditoría).
 
-No hay pruebas automatizadas (unitarias o e2e) en el repositorio todavía.
+- `npm run db:test`: aplica las 9 migraciones en un PostgreSQL desechable y ejecuta las pruebas de aislamiento, permisos, inventario, ventas, pedidos, caja, compras, concurrencia e índices.
+
+No hay pruebas unitarias ni e2e de la interfaz todavía.
 
 ## Limitaciones conocidas
 
@@ -51,5 +53,5 @@ No hay pruebas automatizadas (unitarias o e2e) en el repositorio todavía.
 ## Próximos pasos sugeridos
 
 1. Revisar el prototipo con usuarios reales de tiendas y ajustar flujos.
-2. Fase 1: modelo de datos definitivo, políticas RLS, contratos de servicios, estrategia de auditoría.
+2. Fase 1: revisar y aprobar `docs/backend/diseno-base-de-datos.md` y sus decisiones pendientes; luego crear el proyecto staging en Supabase.
 3. Agregar pruebas unitarias para las reglas de dominio (`src/modules/*/domain`) antes de conectar el backend.

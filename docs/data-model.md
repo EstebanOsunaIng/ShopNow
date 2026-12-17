@@ -1,5 +1,7 @@
 # Modelo de datos (prototipo)
 
+> El esquema de base de datos propuesto para Supabase está en `supabase/migrations/` y se explica en `docs/backend/diseno-base-de-datos.md`.
+
 Los tipos están en `src/types/domain.ts`. Todas las entidades comerciales tienen `storeId` (tenant). En la fase de backend cada colección será una tabla con `store_id` y políticas RLS.
 
 ## Plataforma
