@@ -68,6 +68,7 @@ export const ADMIN_NAV: NavGroup[] = [
         icon: Boxes,
         children: [
           { label: "Existencias", href: "/inventory" },
+          { label: "Ingreso de prendas", href: "/inventory/intake" },
           { label: "Entradas", href: "/inventory/entries" },
           { label: "Salidas", href: "/inventory/exits" },
           { label: "Ajustes", href: "/inventory/adjustments" },

@@ -39,7 +39,7 @@ export function StorefrontProduct({ slug, id }: { slug: string; id: string }) {
   const maxQty = selected ? Math.max((availability.get(selected.id) ?? 0) - inCart, 0) : 0
   const category = categories.find((c) => c.id === product.categoryId)
   const related = products.filter((p) => p.categoryId === product.categoryId && p.id !== product.id).slice(0, 4)
-  const gallery = product.images.filter((img) => img.label === color || img.label === "Detalle")
+  const gallery = product.images.filter((img) => img.url || img.label === color || img.label === "Detalle")
   const shownImage = gallery[Math.min(image, gallery.length - 1)] ?? product.images[0]
   const singleSize = sizes.length === 1 && sizes[0].size === "Única"
 
@@ -62,11 +62,11 @@ export function StorefrontProduct({ slug, id }: { slug: string; id: string }) {
       </nav>
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
         <div>
-          <GarmentArt glyph={product.glyph} tone={shownImage.tone} label={`${product.name} ${shownImage.label}`} className="aspect-[4/5] w-full rounded-lg" />
+          <GarmentArt glyph={product.glyph} tone={shownImage.tone} src={shownImage.url} label={`${product.name} ${shownImage.label}`} className="aspect-[4/5] w-full rounded-lg" />
           <div className="mt-3 grid grid-cols-5 gap-2">
             {gallery.map((img, i) => (
               <button key={img.id} type="button" onClick={() => setImage(i)} aria-label={`Ver imagen ${i + 1}`} aria-pressed={i === image} className={cn("rounded-md ring-offset-2 ring-offset-background", i === image ? "ring-2 ring-[var(--brand)]" : "opacity-80 hover:opacity-100")}>
-                <GarmentArt glyph={product.glyph} tone={img.tone} className="aspect-square w-full" />
+                <GarmentArt glyph={product.glyph} tone={img.tone} src={img.url} className="aspect-square w-full" />
               </button>
             ))}
           </div>

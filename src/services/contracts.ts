@@ -8,6 +8,7 @@ import type {
   ProductInput,
 } from "./mock/commerce"
 import type { CustomerInput, StoreProfileInput, SupplierInput } from "./mock/admin"
+import type { IntakePlan, IntakeResult } from "@/modules/inventory/domain/garment-intake"
 
 /**
  * Service contracts used by the UI. The mock adapter (services/index.ts)
@@ -17,6 +18,8 @@ import type { CustomerInput, StoreProfileInput, SupplierInput } from "./mock/adm
 export interface ProductService {
   save(input: ProductInput, productId: string | null): Promise<Product>
   setStatus(productId: string, status: Product["status"]): Promise<void>
+  /** Adds photos (prepared and uploaded in order) and removes photos by image id. */
+  updatePhotos(productId: string, changes: { add: Blob[]; remove: string[] }): Promise<void>
 }
 
 export interface CategoryService {
@@ -25,6 +28,12 @@ export interface CategoryService {
 
 export interface InventoryService {
   registerMovement(input: ManualMovementInput): Promise<number>
+  /**
+   * Garment intake (single form or Excel): runs each plan independently, so one
+   * failing garment does not stop the rest, and reports a result per garment.
+   * Data is reloaded once at the end.
+   */
+  intakeGarments(plans: IntakePlan[], onProgress?: (done: number) => void): Promise<IntakeResult[]>
 }
 
 export interface SalesService {

@@ -20,7 +20,7 @@ import { services } from "@/services"
 import { matches } from "@/lib/search"
 import { formatMoney } from "@/lib/format"
 import { availableStock } from "@/modules/inventory/domain/stock"
-import { variantLabel } from "@/modules/products/domain/variants"
+import { variantLabel, productPhoto } from "@/modules/products/domain/variants"
 import { applyPercentDiscount, computeTotals, MAX_DISCOUNT_PERCENT, SELLER_DISCOUNT_LIMIT } from "../domain/totals"
 import { PosVariantDialog } from "./pos-variant-dialog"
 import { ReceiptPreview } from "./receipt-preview"
@@ -164,7 +164,7 @@ export function PosView() {
           <ul className="divide-y">
             {lines.map((line) => (
               <li key={line.variantId} className="flex gap-3 px-4 py-3">
-                <GarmentArt glyph={line.product.glyph} tone={line.variant.colorHex} className="size-11 shrink-0" />
+                <GarmentArt glyph={line.product.glyph} tone={line.variant.colorHex} src={productPhoto(line.product)} className="size-11 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{line.product.name}</p>
                   <p className="text-xs text-muted-foreground">{variantLabel(line.variant)} · {formatMoney(line.unitPrice)}</p>
@@ -268,7 +268,7 @@ export function PosView() {
                 const avail = list.reduce((a, v) => a + availableStock(v, reserved), 0)
                 return (
                   <button key={p.id} type="button" onClick={() => onProductClick(p)} disabled={avail === 0} className="group flex flex-col rounded-lg border bg-card p-2 text-left shadow-xs transition hover:border-primary/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50">
-                    <GarmentArt glyph={p.glyph} tone={p.images[0].tone} className="w-full" />
+                    <GarmentArt glyph={p.glyph} tone={p.images[0].tone} src={productPhoto(p)} className="w-full" />
                     <span className="mt-2 line-clamp-2 text-sm leading-snug font-medium">{p.name}</span>
                     <span className="mt-auto flex items-baseline justify-between pt-1">
                       <span className="tabular text-sm font-semibold">{formatMoney(p.price)}</span>

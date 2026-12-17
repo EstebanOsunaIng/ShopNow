@@ -13,6 +13,7 @@ import { byCategory, topProducts, type ProductRanking } from "../domain/analytic
 import { PeriodFilter, periodFromDays, type PeriodValue } from "./period-filter"
 import { BarList } from "./charts"
 import { ExportButton, ReportsNav } from "./reports-nav"
+import { productPhoto } from "@/modules/products/domain/variants"
 
 export function ProductsReport() {
   const [period, setPeriod] = useState<PeriodValue>(() => periodFromDays("30d"))
@@ -41,7 +42,7 @@ export function ProductsReport() {
         const p = productById.get(r.productId)
         return (
           <div className="flex items-center gap-3">
-            {p ? <GarmentArt glyph={p.glyph} tone={p.images[0].tone} className="size-8 shrink-0" /> : null}
+            {p ? <GarmentArt glyph={p.glyph} tone={p.images[0].tone} src={productPhoto(p)} className="size-8 shrink-0" /> : null}
             <Link href={`/products/${r.productId}`} className="font-medium hover:underline">{r.name}</Link>
           </div>
         )

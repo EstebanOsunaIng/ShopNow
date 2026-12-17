@@ -5,6 +5,10 @@ import type { Json } from "@/lib/supabase/database.types"
 import { supabase, supabaseAnon } from "@/lib/supabase/client"
 import { useDemoStore } from "@/stores/demo-store"
 import { DomainError } from "@/lib/errors"
+import { PRODUCT_IMAGES_BUCKET } from "@/lib/supabase/config"
+import { photoExtension, preparePhoto } from "@/lib/images"
+import { INTAKE_REASON, type IntakePlan, type IntakeResult } from "@/modules/inventory/domain/garment-intake"
+import type { ProductInput } from "@/services/mock/commerce"
 import { categorySlug } from "@/services/mock/admin"
 import { loadAdminDatabase, loadPlatformDatabase, loadStorefrontDatabase, memberIdByUser, toDomainError } from "./loader"
 
@@ -62,6 +66,68 @@ function glyphFor(categoryName: string): Product["glyph"] {
   return "shirt"
 }
 
+/** Creates or updates a product and its variants in one transaction (RPC save_product). */
+async function saveProductRpc(store: string, input: ProductInput, productId: string | null): Promise<string> {
+  const category = state().db.categories.find((c) => c.id === input.categoryId)
+  const product: Record<string, Json> = {
+    name: input.name, description: input.description, category_id: input.categoryId || null, sku: input.sku,
+    price: input.price, cost: input.cost, status: input.status, featured: input.featured,
+  }
+  if (!productId) product.glyph = glyphFor(category?.name ?? "")
+  return ok(await supabase().rpc("save_product", {
+    p_store: store,
+    p_product: product,
+    p_variants: input.variants.map((v) => ({
+      id: v.id ?? null, size: v.size, color: v.color, color_hex: v.colorHex, sku: v.sku, barcode: v.barcode,
+      min_stock: v.minStock, initial_stock: v.initialStock ?? 0,
+    })),
+    p_product_id: productId ?? undefined,
+  }))
+}
+
+/** Uploads a prepared photo to Storage and links it as the product's main image. */
+async function attachPhoto(store: string, productId: string, name: string, photo: Blob, sortOrder = 0): Promise<void> {
+  const path = `${store}/${productId}/${crypto.randomUUID()}.${photoExtension(photo)}`
+  const upload = await supabase().storage.from(PRODUCT_IMAGES_BUCKET).upload(path, photo, { contentType: photo.type, cacheControl: "31536000", upsert: false })
+  if (upload.error) throw new DomainError("No se pudo subir la foto. Revisa tu conexión e intenta de nuevo.")
+  const linked = await supabase().from("product_images").insert({ store_id: store, product_id: productId, storage_path: path, alt: name, sort_order: sortOrder })
+  if (linked.error) {
+    await supabase().storage.from(PRODUCT_IMAGES_BUCKET).remove([path])
+    ok(linked)
+  }
+}
+
+/** One garment intake against the database. Throws DomainError on failure. */
+async function runIntakePlan(store: string, plan: IntakePlan): Promise<IntakeResult> {
+  // Prepare the photo first: an unreadable file should not leave a product half created.
+  const photo = plan.photo ? await preparePhoto(plan.photo) : null
+  let productId: string
+  if (plan.kind === "create") {
+    productId = await saveProductRpc(store, plan.product, null)
+  } else {
+    productId = plan.productId
+    if (plan.product) await saveProductRpc(store, plan.product, productId)
+    if (plan.entries.length > 0) {
+      ok(await supabase().rpc("register_inventory_movement", {
+        p_store: store, p_type: "entry", p_reason: INTAKE_REASON, p_note: "",
+        p_lines: plan.entries.map((e) => ({ variant_id: e.variantId, quantity: e.quantity })),
+      }))
+    }
+  }
+  const result: IntakeResult = { key: plan.key, name: plan.name, ok: true, units: plan.units, productId }
+  if (photo) {
+    try {
+      await attachPhoto(store, productId, plan.name, photo)
+    } catch (error) {
+      result.warning = `Las unidades se guardaron, pero la foto no: ${error instanceof DomainError ? error.message : "error inesperado."}`
+    }
+  }
+  return result
+}
+
+/** Garments processed at the same time during a bulk upload. */
+const INTAKE_CONCURRENCY = 3
+
 export const supabaseServices: Services = {
   products: {
     async save(input, productId) {
@@ -70,21 +136,7 @@ export const supabaseServices: Services = {
       const keep = new Set(input.variants.map((v) => v.id).filter(Boolean))
       const removed = productId ? db.variants.filter((v) => v.productId === productId && !keep.has(v.id)) : []
       if (removed.some((v) => v.stock > 0)) throw new DomainError("No puedes eliminar variantes con existencias. Ajusta el inventario primero.")
-      const category = db.categories.find((c) => c.id === input.categoryId)
-      const product: Record<string, Json> = {
-        name: input.name, description: input.description, category_id: input.categoryId || null, sku: input.sku,
-        price: input.price, cost: input.cost, status: input.status, featured: input.featured,
-      }
-      if (!productId) product.glyph = glyphFor(category?.name ?? "")
-      const id = ok(await supabase().rpc("save_product", {
-        p_store: store,
-        p_product: product,
-        p_variants: input.variants.map((v) => ({
-          id: v.id ?? null, size: v.size, color: v.color, color_hex: v.colorHex, sku: v.sku, barcode: v.barcode,
-          min_stock: v.minStock, initial_stock: v.initialStock ?? 0,
-        })),
-        p_product_id: productId ?? undefined,
-      }))
+      const id = await saveProductRpc(store, input, productId)
       if (removed.length > 0) {
         ok(await supabase().from("product_variants").update({ is_active: false }).in("id", removed.map((v) => v.id)).eq("store_id", store))
       }
@@ -94,6 +146,24 @@ export const supabaseServices: Services = {
     async setStatus(productId, status) {
       ok(await supabase().from("products").update({ status }).eq("id", productId).eq("store_id", storeId()))
       await refresh()
+    },
+    async updatePhotos(productId, changes) {
+      const store = storeId()
+      const product = find(state().db.products, productId, "El producto no existe.")
+      try {
+        const removed = product.images.filter((img) => changes.remove.includes(img.id) && img.storagePath)
+        if (removed.length > 0) {
+          ok(await supabase().from("product_images").delete().in("id", removed.map((img) => img.id)).eq("store_id", store))
+          // The row is what the app shows; a leftover file is harmless, so a failed file delete is not an error.
+          await supabase().storage.from(PRODUCT_IMAGES_BUCKET).remove(removed.map((img) => img.storagePath!))
+        }
+        let order = product.images.filter((img) => img.url && !changes.remove.includes(img.id)).length
+        for (const file of changes.add) {
+          await attachPhoto(store, productId, product.name, await preparePhoto(file), order++)
+        }
+      } finally {
+        await refresh()
+      }
     },
   },
 
@@ -117,6 +187,34 @@ export const supabaseServices: Services = {
       }))
       await refresh()
       return count
+    },
+    async intakeGarments(plans, onProgress) {
+      const store = storeId()
+      const results: IntakeResult[] = new Array(plans.length)
+      let next = 0
+      let done = 0
+      async function worker() {
+        while (next < plans.length) {
+          const index = next++
+          const plan = plans[index]
+          try {
+            results[index] = await runIntakePlan(store, plan)
+          } catch (error) {
+            if (!(error instanceof DomainError)) console.error(error)
+            results[index] = {
+              key: plan.key, name: plan.name, ok: false, units: plan.units,
+              error: error instanceof DomainError ? error.message : "No se pudo guardar. Revisa tu conexión e intenta de nuevo.",
+            }
+          }
+          onProgress?.(++done)
+        }
+      }
+      try {
+        await Promise.all(Array.from({ length: Math.min(INTAKE_CONCURRENCY, plans.length) }, worker))
+      } finally {
+        await refresh()
+      }
+      return results
     },
   },
 

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { ArrowDownToLine, ArrowUpFromLine, Boxes, CircleAlert, PackageX, Scale } from "lucide-react"
+import { ArrowDownToLine, ArrowUpFromLine, Boxes, CircleAlert, PackageX, Scale, Shirt } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/shared/page-header"
 import { StatCard } from "@/components/shared/stat-card"
@@ -16,7 +16,7 @@ import { useLookups } from "@/hooks/use-lookups"
 import { matches } from "@/lib/search"
 import { formatMoney, formatNumber } from "@/lib/format"
 import { availableStock, stockLevel, STOCK_LEVEL_LABEL, type StockLevel } from "../domain/stock"
-import { SIZE_ORDER, variantLabel } from "@/modules/products/domain/variants"
+import { SIZE_ORDER, variantLabel, productPhoto } from "@/modules/products/domain/variants"
 import { InventoryTabs } from "./inventory-tabs"
 import type { Variant } from "@/types/domain"
 
@@ -70,7 +70,7 @@ export function StockOverview() {
         const p = productById.get(v.productId)!
         return (
           <div className="flex items-center gap-3">
-            <GarmentArt glyph={p.glyph} tone={v.colorHex} className="size-9 shrink-0" />
+            <GarmentArt glyph={p.glyph} tone={v.colorHex} src={productPhoto(p)} className="size-9 shrink-0" />
             <div className="min-w-0">
               <Link href={`/products/${p.id}`} className="block truncate font-medium hover:underline">{p.name}</Link>
               <span className="text-xs text-muted-foreground">{variantLabel(v)}{p.status === "inactive" ? " · inactivo" : ""}</span>
@@ -96,7 +96,8 @@ export function StockOverview() {
         actions={
           <>
             <Button variant="outline" asChild><Link href="/inventory/exits"><ArrowUpFromLine /> Registrar salida</Link></Button>
-            <Button asChild><Link href="/inventory/entries"><ArrowDownToLine /> Registrar entrada</Link></Button>
+            <Button variant="outline" asChild><Link href="/inventory/entries"><ArrowDownToLine /> Registrar entrada</Link></Button>
+            <Button asChild><Link href="/inventory/intake"><Shirt /> Ingresar prendas</Link></Button>
           </>
         }
       />

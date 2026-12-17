@@ -7,7 +7,7 @@ Cada módulo vive en `src/modules/<módulo>` con `components/` (UI) y, cuando ti
 | `auth` | Login, registro, recuperación y selección de tienda (simulados) | — |
 | `dashboard` | KPIs, gráficas, alertas de stock y actividad reciente | usa `reports/domain` |
 | `products` | Catálogo, formulario con generador de variantes talla × color, detalle | `variants.ts`: orden de tallas, margen |
-| `inventory` | Stock por variante, entradas, salidas, ajustes, historial de movimientos | `stock.ts`: niveles, reservas, disponible, aplicar movimientos sin negativos |
+| `inventory` | Stock por variante, ingreso de prendas (una con foto o masivo por Excel), entradas, salidas, ajustes, historial de movimientos | `stock.ts`: niveles, reservas, disponible, aplicar movimientos sin negativos. `garment-intake.ts`: lectura del Excel, coincidencia por nombre, SKU automático y plan de cada prenda |
 | `purchases` | Proveedores, órdenes de compra, recepción parcial | `purchases.ts`: progreso de recepción |
 | `sales` | POS, ventas, anulación, devoluciones, comprobante interno | `totals.ts`: totales, utilidad bruta, límites de descuento |
 | `cash-register` | Apertura, movimientos y cierre de caja con arqueo | `summary.ts`: esperado vs contado |

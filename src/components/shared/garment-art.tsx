@@ -1,3 +1,4 @@
+import Image from "next/image"
 import type { GarmentGlyph } from "@/types/domain"
 import { cn } from "@/lib/utils"
 
@@ -32,9 +33,22 @@ interface GarmentArtProps {
   className?: string
   /** Shows the colour label in the corner (used in galleries) */
   showLabel?: boolean
+  /** Real product photo; when present it replaces the illustration. */
+  src?: string
 }
 
-export function GarmentArt({ glyph, tone, label, className, showLabel = false }: GarmentArtProps) {
+export function GarmentArt({ glyph, tone, label, className, showLabel = false, src }: GarmentArtProps) {
+  if (src) {
+    return (
+      <div className={cn("relative aspect-square overflow-hidden rounded-md bg-muted", className)}>
+        {/* unoptimized: Storage already serves a compressed webp, and demo photos are local blob: URLs. */}
+        <Image src={src} alt={label ?? "Foto del producto"} fill unoptimized sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
+        {showLabel && label ? (
+          <span className="absolute bottom-2 left-2 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium text-neutral-700 backdrop-blur">{label}</span>
+        ) : null}
+      </div>
+    )
+  }
   const ink = readableInk(tone)
   return (
     <div

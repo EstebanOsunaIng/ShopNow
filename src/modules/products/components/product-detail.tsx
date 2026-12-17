@@ -98,11 +98,11 @@ export function ProductDetail({ id }: { id: string }) {
         <TabsContent value="summary" className="mt-4">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,420px)_1fr]">
             <Section>
-              <GarmentArt glyph={product.glyph} tone={image.tone} label={image.label} showLabel className="w-full rounded-lg" />
+              <GarmentArt glyph={product.glyph} tone={image.tone} src={image.url} label={image.label} showLabel className="w-full rounded-lg" />
               <div className="mt-3 grid grid-cols-5 gap-2" role="tablist" aria-label="Imágenes">
                 {product.images.map((img, index) => (
                   <button key={img.id} type="button" role="tab" aria-selected={index === activeImage} aria-label={`Imagen ${img.label}`} onClick={() => setActiveImage(index)} className={cn("rounded-md ring-offset-2 transition", index === activeImage ? "ring-2 ring-primary" : "opacity-80 hover:opacity-100")}>
-                    <GarmentArt glyph={product.glyph} tone={img.tone} />
+                    <GarmentArt glyph={product.glyph} tone={img.tone} src={img.url} />
                   </button>
                 ))}
               </div>

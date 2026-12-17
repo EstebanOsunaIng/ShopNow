@@ -14,7 +14,7 @@ import { useCurrentUser } from "@/stores/demo-store"
 import { useLookups } from "@/hooks/use-lookups"
 import { useAction } from "@/hooks/use-action"
 import { services } from "@/services"
-import { variantLabel } from "@/modules/products/domain/variants"
+import { variantLabel, productPhoto } from "@/modules/products/domain/variants"
 import { VariantPicker } from "./variant-picker"
 import { cn } from "@/lib/utils"
 
@@ -114,7 +114,7 @@ export function MovementForm({ type }: { type: "entry" | "exit" | "adjustment" }
               const after = type === "entry" ? v.stock + (n || 0) : type === "exit" ? v.stock - (n || 0) : n
               return (
                 <li key={line.variantId} className="flex flex-wrap items-center gap-3 p-3">
-                  <GarmentArt glyph={p.glyph} tone={v.colorHex} className="size-9 shrink-0" />
+                  <GarmentArt glyph={p.glyph} tone={v.colorHex} src={productPhoto(p)} className="size-9 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{p.name}</p>
                     <p className="text-xs text-muted-foreground">{variantLabel(v)} · Stock actual {v.stock}</p>

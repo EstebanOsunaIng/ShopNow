@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { GarmentArt } from "@/components/shared/garment-art"
 import { formatMoney } from "@/lib/format"
 import type { Product, Store } from "@/types/domain"
+import { productPhoto } from "@/modules/products/domain/variants"
 
 interface HeroWallProps {
   store: Store
@@ -187,7 +188,7 @@ export function HeroWall({ store, slug, products }: HeroWallProps) {
               className="absolute -top-[95px] -left-[60px] w-[120px] will-change-transform sm:-top-[150px] sm:-left-[95px] sm:w-[190px]"
             >
               <Link href={`/shop/${slug}/product/${p.id}`} draggable={false} className="group block overflow-hidden rounded-xl bg-card shadow-[0_18px_40px_-18px_rgba(0,0,0,0.35)] ring-1 ring-foreground/5">
-                <GarmentArt glyph={p.glyph} tone={p.images[0].tone} label={p.name} className="aspect-[4/5] w-full rounded-none" />
+                <GarmentArt glyph={p.glyph} tone={p.images[0].tone} src={productPhoto(p)} label={p.name} className="aspect-[4/5] w-full rounded-none" />
                 <span className="flex items-center justify-between gap-2 px-2.5 py-2 text-[11px] sm:text-xs">
                   <span className="truncate font-medium text-foreground group-hover:underline">{p.name}</span>
                   <span className="hidden shrink-0 text-muted-foreground tabular sm:inline">{formatMoney(p.price)}</span>

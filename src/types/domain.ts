@@ -118,6 +118,10 @@ export interface ProductImage {
   /** Placeholder tone (hex) used by the visual placeholder renderer */
   tone: string
   label: string
+  /** Real photo (Supabase Storage public URL or a local object URL in the demo) */
+  url?: string
+  /** Path inside the Storage bucket (backend only), used to delete the file. */
+  storagePath?: string
 }
 
 export interface Product extends TenantScoped {

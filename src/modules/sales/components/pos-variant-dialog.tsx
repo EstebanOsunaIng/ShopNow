@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button"
 import { GarmentArt } from "@/components/shared/garment-art"
 import { formatMoney } from "@/lib/format"
-import { sortBySize } from "@/modules/products/domain/variants"
+import { sortBySize, productPhoto } from "@/modules/products/domain/variants"
 import type { Product, Variant } from "@/types/domain"
 import { cn } from "@/lib/utils"
 
@@ -40,7 +40,7 @@ function Picker({ product, variants, available, onPick }: Omit<Props, "onClose" 
         <DialogDescription>{formatMoney(product.price)} · elige color y talla</DialogDescription>
       </DialogHeader>
       <div className="flex gap-4">
-        <GarmentArt glyph={product.glyph} tone={hex} className="size-24 shrink-0" />
+        <GarmentArt glyph={product.glyph} tone={hex} src={productPhoto(product)} className="size-24 shrink-0" />
         <div className="min-w-0 flex-1 space-y-3">
           <div>
             <p className="mb-1.5 text-xs text-muted-foreground">Color: <span className="font-medium text-foreground">{color}</span></p>

@@ -23,6 +23,7 @@ import type {
   Variant,
 } from "@/types/domain"
 import { supabase, supabaseAnon } from "@/lib/supabase/client"
+import { productImageUrl } from "@/lib/supabase/config"
 import { plans as planCopy } from "@/mocks/platform"
 import { initials } from "@/lib/format"
 import { DomainError } from "@/lib/errors"
@@ -129,9 +130,18 @@ type VariantRow = Omit<Row<"product_variants">, "barcode" | "stock" | "min_stock
 
 const GLYPHS: GarmentGlyph[] = ["shirt", "dress", "pants", "jacket", "bag", "shoe", "hat", "accessory"]
 
-/** La interfaz pinta la prenda con el color de cada variante (aún no hay fotos subidas). */
-function toProduct(p: ProductRow, variants: VariantRow[]): Product {
+type ImageRow = Pick<Row<"product_images">, "id" | "product_id" | "storage_path" | "alt" | "sort_order">
+
+/**
+ * Las fotos subidas van primero; detrás quedan las ilustraciones por color
+ * (la tienda virtual las usa para mostrar cada color).
+ */
+function toProduct(p: ProductRow, variants: VariantRow[], photos: ImageRow[] = []): Product {
   const colors = [...new Map(variants.map((v) => [v.color, v.color_hex])).entries()]
+  const tone = colors[0]?.[1] ?? "#d8cfc4"
+  const photoImages = [...photos]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((img) => ({ id: img.id, tone, label: img.alt || p.name, url: productImageUrl(img.storage_path), storagePath: img.storage_path }))
   return {
     id: p.id,
     storeId: p.store_id,
@@ -142,7 +152,7 @@ function toProduct(p: ProductRow, variants: VariantRow[]): Product {
     price: Number(p.price),
     cost: Number(p.cost ?? 0),
     status: p.status,
-    images: colors.length > 0 ? colors.map(([color, hex], i) => ({ id: `${p.id}_img_${i}`, tone: hex, label: color })) : [{ id: `${p.id}_img_0`, tone: "#d8cfc4", label: "Producto" }],
+    images: [...photoImages, ...(colors.length > 0 ? colors.map(([color, hex], i) => ({ id: `${p.id}_img_${i}`, tone: hex, label: color })) : [{ id: `${p.id}_img_0`, tone: "#d8cfc4", label: "Producto" }])],
     glyph: (GLYPHS as string[]).includes(p.glyph) ? (p.glyph as GarmentGlyph) : "shirt",
     featured: p.featured,
     createdAt: p.created_at,
@@ -246,12 +256,13 @@ export async function loadAdminDatabase(storeId: string): Promise<DemoDatabase> 
   ])
 
   const [
-    categories, products, variants, movements, suppliers, purchases, purchaseItems, receipts,
+    categories, products, variants, images, movements, suppliers, purchases, purchaseItems, receipts,
     customers, sales, saleItems, returns, returnItems, orders, orderItems, orderHistory, sessions, cashMovements, audit,
   ] = await Promise.all([
     all<Row<"categories">>((a, b) => byStore("categories").order("sort_order").range(a, b)),
     all<Row<"products">>((a, b) => byStore("products").order("created_at").range(a, b)),
     all<Row<"product_variants">>((a, b) => byStore("product_variants").eq("is_active", true).order("created_at").range(a, b)),
+    all<Row<"product_images">>((a, b) => byStore("product_images").order("sort_order").range(a, b)),
     all<Row<"inventory_movements">>((a, b) => byStore("inventory_movements").order("created_at", { ascending: false }).range(a, b), 3000),
     all<Row<"suppliers">>((a, b) => byStore("suppliers").order("name").range(a, b)),
     all<Row<"purchases">>((a, b) => byStore("purchases").order("created_at").range(a, b)),
@@ -280,6 +291,7 @@ export async function loadAdminDatabase(storeId: string): Promise<DemoDatabase> 
   })
 
   const variantsByProduct = groupBy(variants, (v) => v.product_id)
+  const imagesByProduct = groupBy(images, (i) => i.product_id)
   const variantById = new Map(variants.map((v) => [v.id, v]))
 
   const itemsByPurchase = groupBy(purchaseItems, (i) => i.purchase_id)
@@ -316,7 +328,7 @@ export async function loadAdminDatabase(storeId: string): Promise<DemoDatabase> 
     })),
     users,
     categories: categories.map(toCategory),
-    products: products.map((p) => toProduct(p, variantsByProduct.get(p.id) ?? [])),
+    products: products.map((p) => toProduct(p, variantsByProduct.get(p.id) ?? [], imagesByProduct.get(p.id))),
     variants: variants.map((v) => toVariant(v)),
     movements: movements.map((m): InventoryMovement => ({
       id: m.id, storeId: m.store_id, variantId: m.variant_id, productId: variantById.get(m.variant_id)?.product_id ?? "",
@@ -395,7 +407,7 @@ export async function loadStorefrontDatabase(slug: string): Promise<DemoDatabase
   const storeRow = check(await db.from("stores").select("id, slug, name, status, currency, timezone").eq("slug", slug).maybeSingle())
   if (!storeRow) return emptyDatabase()
   const storeId = storeRow.id
-  const [settings, categories, products, variants] = await Promise.all([
+  const [settings, categories, products, variants, images] = await Promise.all([
     db.from("store_settings").select("store_id, tagline, description, city, address, phone, email, whatsapp, brand_color, logo_path, shipping_fee").eq("store_id", storeId).maybeSingle().then(check),
     all<Pick<Row<"categories">, "id" | "store_id" | "name" | "slug" | "description" | "sort_order">>((a, b) =>
       db.from("categories").select("id, store_id, name, slug, description, sort_order").eq("store_id", storeId).order("sort_order").range(a, b)),
@@ -403,6 +415,8 @@ export async function loadStorefrontDatabase(slug: string): Promise<DemoDatabase
       db.from("products").select("id, store_id, category_id, name, description, sku, price, status, featured, glyph, created_at").eq("store_id", storeId).eq("status", "active").order("created_at").range(a, b)),
     all<VariantRow>((a, b) =>
       db.from("product_variants").select("id, store_id, product_id, size, color, color_hex, sku, is_active").eq("store_id", storeId).eq("is_active", true).range(a, b)),
+    all<ImageRow>((a, b) =>
+      db.from("product_images").select("id, product_id, storage_path, alt, sort_order").eq("store_id", storeId).order("sort_order").range(a, b)),
   ])
   const available = new Map<string, number>()
   for (let i = 0; i < variants.length; i += 200) {
@@ -411,11 +425,12 @@ export async function loadStorefrontDatabase(slug: string): Promise<DemoDatabase
     for (const r of rows) available.set(r.variant_id, r.available)
   }
   const variantsByProduct = groupBy(variants, (v) => v.product_id)
+  const imagesByProduct = groupBy(images, (i) => i.product_id)
   return {
     ...emptyDatabase(),
     stores: [toStore(storeRow, settings ?? undefined)],
     categories: categories.map(toCategory),
-    products: products.map((p) => toProduct(p, variantsByProduct.get(p.id) ?? [])),
+    products: products.map((p) => toProduct(p, variantsByProduct.get(p.id) ?? [], imagesByProduct.get(p.id))),
     variants: variants.map((v) => toVariant(v, available.get(v.id) ?? 0)),
   }
 }
