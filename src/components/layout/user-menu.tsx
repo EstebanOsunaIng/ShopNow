@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Check, LogOut, ShieldCheck, Store } from "lucide-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
@@ -14,11 +15,22 @@ import {
 import { useCollection, useCurrentUser, useDemoStore } from "@/stores/demo-store"
 import { ROLE } from "@/config/labels"
 import { toast } from "sonner"
+import { isBackendEnabled, setActiveStoreId, supabase } from "@/lib/supabase/client"
 
 export function UserMenu() {
   const user = useCurrentUser()
   const users = useCollection("users")
   const setCurrentUser = useDemoStore((s) => s.setCurrentUser)
+  const router = useRouter()
+
+  async function signOut() {
+    await supabase().auth.signOut()
+    setActiveStoreId(null)
+    useDemoStore.getState().reset()
+    router.replace("/login")
+  }
+
+  if (!user) return null
 
   return (
     <DropdownMenu>
@@ -32,8 +44,13 @@ export function UserMenu() {
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Ver la demo como…</DropdownMenuLabel>
-        {users.filter((u) => u.status === "active").map((u) => (
+        {isBackendEnabled ? (
+          <DropdownMenuLabel className="font-normal">
+            <span className="block text-sm font-medium">{user.name}</span>
+            <span className="block text-xs text-muted-foreground">{user.email}</span>
+          </DropdownMenuLabel>
+        ) : <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Ver la demo como…</DropdownMenuLabel>}
+        {isBackendEnabled ? null : users.filter((u) => u.status === "active").map((u) => (
           <DropdownMenuItem
             key={u.id}
             onSelect={() => {
@@ -56,9 +73,13 @@ export function UserMenu() {
           <Link href="/superadmin"><ShieldCheck /> Panel de plataforma</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/login"><LogOut /> Cerrar sesión</Link>
-        </DropdownMenuItem>
+        {isBackendEnabled ? (
+          <DropdownMenuItem onSelect={() => void signOut()}><LogOut /> Cerrar sesión</DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem asChild>
+            <Link href="/login"><LogOut /> Cerrar sesión</Link>
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

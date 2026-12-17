@@ -1,4 +1,4 @@
-import type { Customer, Order, OrderStatus, Product, Purchase, RoleId, Sale, SaleReturn, StoreStatus, StoreUser, Supplier } from "@/types/domain"
+import type { Category, Customer, Order, OrderStatus, Product, Purchase, RoleId, Sale, SaleReturn, StoreStatus, StoreUser, Supplier } from "@/types/domain"
 import type {
   CreatePurchaseInput,
   CreateReturnInput,
@@ -17,6 +17,10 @@ import type { CustomerInput, StoreProfileInput, SupplierInput } from "./mock/adm
 export interface ProductService {
   save(input: ProductInput, productId: string | null): Promise<Product>
   setStatus(productId: string, status: Product["status"]): Promise<void>
+}
+
+export interface CategoryService {
+  create(name: string): Promise<Category>
 }
 
 export interface InventoryService {
@@ -63,6 +67,7 @@ export interface PlatformService {
 
 export interface Services {
   products: ProductService
+  categories: CategoryService
   inventory: InventoryService
   sales: SalesService
   cash: CashService

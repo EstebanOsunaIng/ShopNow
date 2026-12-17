@@ -7,9 +7,16 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { useCollection } from "@/stores/demo-store"
 import { ROLE, STORE_STATUS } from "@/config/labels"
 import { toast } from "sonner"
+import { isBackendEnabled } from "@/lib/supabase/client"
+import { BackendStorePicker } from "./backend-store-picker"
 
 /** A user can belong to several stores (memberships). Demo: one real + one read-only membership. */
 export function StorePicker() {
+  if (isBackendEnabled) return <BackendStorePicker />
+  return <DemoStorePicker />
+}
+
+function DemoStorePicker() {
   const stores = useCollection("stores")
   const memberships = [
     { store: stores[0], role: "OWNER" as const, enabled: true },

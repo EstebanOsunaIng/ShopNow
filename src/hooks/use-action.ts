@@ -3,9 +3,10 @@
 import { useState } from "react"
 import { toast } from "sonner"
 import { DomainError } from "@/lib/errors"
+import { isBackendEnabled } from "@/lib/supabase/config"
 
 /**
- * Runs a (simulated) service call with pending state and user feedback.
+ * Runs a service call (demo or Supabase) with pending state and user feedback.
  * Domain errors are shown verbatim; unexpected errors get a generic message.
  */
 export function useAction() {
@@ -19,13 +20,13 @@ export function useAction() {
     setPending(true)
     try {
       const result = await fn()
-      if (success) toast.success(typeof success === "function" ? success(result) : success, { description: "Operación simulada en el prototipo." })
+      if (success) toast.success(typeof success === "function" ? success(result) : success, isBackendEnabled ? undefined : { description: "Operación simulada en el prototipo." })
       return (result === undefined ? true : result) as T extends void ? true : T
     } catch (error) {
       if (error instanceof DomainError) toast.error(error.message)
       else {
         console.error(error)
-        toast.error("Ocurrió un error inesperado en la demostración.")
+        toast.error(isBackendEnabled ? "No se pudo completar la operación. Revisa tu conexión e intenta de nuevo." : "Ocurrió un error inesperado en la demostración.")
       }
       return undefined
     } finally {

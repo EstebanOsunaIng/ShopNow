@@ -107,6 +107,17 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
   const [colors, setColors] = useState<string[]>(() => [...new Set(existingVariants.map((v) => v.color))])
   const [gallery, setGallery] = useState<string[]>([])
   const fileRef = useRef<HTMLInputElement>(null)
+  const [newCategory, setNewCategory] = useState<string | null>(null)
+  const categoryAction = useAction()
+
+  async function addCategory() {
+    if (newCategory === null) return
+    const created = await categoryAction.run(() => services.categories.create(newCategory), (c) => `Categoría “${c.name}” creada.`)
+    if (created) {
+      setValue("categoryId", created.id, { shouldValidate: true })
+      setNewCategory(null)
+    }
+  }
   const margin = marginOf(Number(price) || 0, Number(cost) || 0)
   const glyph = product?.glyph ?? "shirt"
   const nextSerial = useMemo(() => allVariants.length + 500, [allVariants.length])
@@ -188,12 +199,33 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
                 <Textarea rows={4} {...describedBy("description", errors.description?.message)} {...register("description")} />
               </Field>
               <Field label="Categoría" htmlFor="categoryId" error={errors.categoryId?.message} required>
-                <Select value={categoryId} onValueChange={(v) => setValue("categoryId", v, { shouldValidate: true })}>
-                  <SelectTrigger id="categoryId" className="w-full" aria-invalid={errors.categoryId ? true : undefined}><SelectValue placeholder="Selecciona" /></SelectTrigger>
-                  <SelectContent>
-                    {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+                {newCategory === null ? (
+                  <div className="flex gap-2">
+                    <Select value={categoryId} onValueChange={(v) => setValue("categoryId", v, { shouldValidate: true })}>
+                      <SelectTrigger id="categoryId" className="w-full" aria-invalid={errors.categoryId ? true : undefined}><SelectValue placeholder={categories.length ? "Selecciona" : "Crea tu primera categoría"} /></SelectTrigger>
+                      <SelectContent>
+                        {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <Button type="button" variant="outline" size="icon" onClick={() => setNewCategory("")} aria-label="Nueva categoría" title="Nueva categoría"><Plus /></Button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <Input
+                      autoFocus
+                      aria-label="Nombre de la nueva categoría"
+                      placeholder="Ej. Blusas"
+                      value={newCategory}
+                      onChange={(e) => setNewCategory(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") { e.preventDefault(); void addCategory() }
+                        if (e.key === "Escape") setNewCategory(null)
+                      }}
+                    />
+                    <Button type="button" onClick={() => void addCategory()} disabled={categoryAction.pending}>{categoryAction.pending ? <Loader2 className="animate-spin" /> : null}Crear</Button>
+                    <Button type="button" variant="ghost" onClick={() => setNewCategory(null)}>Cancelar</Button>
+                  </div>
+                )}
               </Field>
               <Field label="SKU base" htmlFor="sku" error={errors.sku?.message} hint="Las variantes heredan este prefijo." required>
                 <Input className="font-mono uppercase" {...describedBy("sku", errors.sku?.message)} {...register("sku", { setValueAs: (v: string) => v.toUpperCase().trim() })} placeholder="CO-BLU-010" />

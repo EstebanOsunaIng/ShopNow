@@ -1,8 +1,12 @@
+import { isBackendEnabled } from "@/lib/supabase/config"
+
 /**
  * Fixed "now" for the demo dataset. Using a constant keeps server and client
  * renders identical and makes the mock history stable across reloads.
+ * With the real backend (Supabase) it is the real time when the app loaded:
+ * those screens only render on the client after the data arrives.
  */
-export const DEMO_NOW = "2026-12-16T18:30:00-05:00"
+export const DEMO_NOW = isBackendEnabled ? new Date().toISOString() : "2026-12-16T18:30:00-05:00"
 
 export function daysAgo(days: number, hour = 12, minute = 0): string {
   const base = new Date(DEMO_NOW)

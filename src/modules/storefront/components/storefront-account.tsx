@@ -14,9 +14,16 @@ import { ORDER_FLOW, ORDER_STATUS } from "@/config/labels"
 import { formatDate, formatMoney } from "@/lib/format"
 import { useStorefront } from "./use-storefront"
 import { cn } from "@/lib/utils"
+import { isBackendEnabled } from "@/lib/supabase/client"
+import { OrderTracking } from "./order-tracking"
+
+export function StorefrontAccount({ slug }: { slug: string }) {
+  if (isBackendEnabled) return <OrderTracking slug={slug} />
+  return <DemoAccount slug={slug} />
+}
 
 /** Simulated customer area: "signs in" by e-mail lookup, no real authentication. */
-export function StorefrontAccount({ slug }: { slug: string }) {
+function DemoAccount({ slug }: { slug: string }) {
   const { store } = useStorefront(slug)
   const customers = useCollection("customers")
   const orders = useCollection("orders")
