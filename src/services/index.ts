@@ -1,0 +1,65 @@
+import type { Services } from "./contracts"
+import type { DemoDatabase } from "./demo-database"
+import { useDemoStore } from "@/stores/demo-store"
+import * as commerce from "./mock/commerce"
+import * as admin from "./mock/admin"
+
+/** Simulated network latency so loading states are visible in the demo. */
+const LATENCY_MS = 450
+
+function wait(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+async function run<T>(mutation: (db: DemoDatabase) => commerce.MutationResult<T>): Promise<T> {
+  await wait(LATENCY_MS)
+  const { db, commit } = useDemoStore.getState()
+  const { patch, result } = mutation(db)
+  commit(patch)
+  return result
+}
+
+const userId = () => useDemoStore.getState().currentUserId
+const storeId = () => useDemoStore.getState().db.stores[0].id
+
+/** Mock adapter. Swap this object for a Supabase-backed implementation later. */
+export const services: Services = {
+  products: {
+    save: (input, id) => run((db) => commerce.saveProduct(db, input, id, userId())),
+    setStatus: async (id, status) => void (await run((db) => commerce.setProductStatus(db, id, status))),
+  },
+  inventory: {
+    registerMovement: (input) => run((db) => commerce.registerManualMovement(db, input)),
+  },
+  sales: {
+    create: (input) => run((db) => commerce.createSale(db, input)),
+    void: (saleId, reason) => run((db) => commerce.voidSale(db, saleId, reason, userId())),
+    createReturn: (input) => run((db) => commerce.createReturn(db, { ...input, userId: userId() })),
+  },
+  cash: {
+    open: async (amount) => void (await run((db) => commerce.openCashSession(db, amount, userId()))),
+    addMovement: async (input) => void (await run((db) => commerce.addCashMovement(db, { ...input, userId: userId() }))),
+    close: async (counted) => void (await run((db) => commerce.closeCashSession(db, counted, userId()))),
+  },
+  orders: {
+    transition: (orderId, to, note) => run((db) => commerce.transitionOrder(db, orderId, to, note, userId())),
+    place: (input) => run((db) => commerce.placeOrder(db, input)),
+  },
+  purchases: {
+    create: (input) => run((db) => commerce.createPurchase(db, input)),
+    receive: (id, quantities, note) => run((db) => commerce.receivePurchase(db, id, quantities, note, userId())),
+    setStatus: async (id, status) => void (await run((db) => commerce.setPurchaseStatus(db, id, status))),
+    saveSupplier: (input, id) => run((db) => admin.saveSupplier(db, input, id)),
+  },
+  customers: {
+    save: (input, id) => run((db) => admin.saveCustomer(db, input, id)),
+  },
+  settings: {
+    updateStore: async (input) => void (await run((db) => admin.updateStoreProfile(db, storeId(), input))),
+    inviteUser: (input) => run((db) => admin.inviteUser(db, input)),
+    updateUser: async (id, changes) => void (await run((db) => admin.updateUser(db, id, changes))),
+  },
+  platform: {
+    setStoreStatus: async (id, status) => void (await run((db) => admin.setStoreStatus(db, id, status))),
+  },
+}

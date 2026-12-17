@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ShopNow design tokens.
+ * Neutral base (cool gray) + one primary color (deep indigo) + semantic states.
+ * See docs/design-system.md.
+ */
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.985 0.002 260);
+  --foreground: oklch(0.21 0.02 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.02 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.02 265);
+  --primary: oklch(0.45 0.16 268);
+  --primary-foreground: oklch(0.985 0.005 265);
+  --secondary: oklch(0.96 0.006 265);
+  --secondary-foreground: oklch(0.26 0.03 265);
+  --muted: oklch(0.965 0.005 265);
+  --muted-foreground: oklch(0.52 0.02 265);
+  --accent: oklch(0.955 0.012 268);
+  --accent-foreground: oklch(0.3 0.08 268);
+  --destructive: oklch(0.56 0.21 25);
+  --border: oklch(0.915 0.006 265);
+  --input: oklch(0.89 0.008 265);
+  --ring: oklch(0.55 0.16 268);
+
+  --success: oklch(0.56 0.13 155);
+  --success-soft: oklch(0.96 0.04 155);
+  --warning: oklch(0.62 0.15 65);
+  --warning-soft: oklch(0.97 0.05 85);
+  --danger: oklch(0.56 0.21 25);
+  --danger-soft: oklch(0.965 0.025 25);
+  --info: oklch(0.55 0.13 235);
+  --info-soft: oklch(0.96 0.03 235);
+
+  /* Categorical chart slots: validated order (CVD-safe), assigned in fixed order */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+
+  --sidebar: oklch(0.99 0.002 265);
+  --sidebar-foreground: oklch(0.3 0.02 265);
+  --sidebar-border: oklch(0.925 0.006 265);
+  --sidebar-accent: oklch(0.955 0.012 268);
+  --sidebar-accent-foreground: oklch(0.3 0.1 268);
+
+  /* Superadmin uses a dark navigation surface to separate it from store panels */
+  --platform: oklch(0.2 0.02 265);
+  --platform-foreground: oklch(0.92 0.01 265);
+  --platform-muted: oklch(0.65 0.02 265);
+  --platform-accent: oklch(0.28 0.03 265);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-platform: var(--platform);
+  --color-platform-foreground: var(--platform-foreground);
+  --color-platform-muted: var(--platform-muted);
+  --color-platform-accent: var(--platform-accent);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
