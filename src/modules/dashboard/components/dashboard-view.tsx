@@ -115,7 +115,7 @@ export function DashboardView() {
             <EmptyState title="Sin ventas en el periodo" />
           ) : (
             <BarList
-              items={data.top.map((p) => ({ id: p.productId, label: <Link href={`/products/${p.productId}`} className="hover:underline">{p.name}</Link>, value: p.units, hint: formatMoney(p.revenue).replace(/\s/g, " ") }))}
+              items={data.top.map((p) => ({ id: p.productId, label: <Link href={`/products/${p.productId}`} className="hover:underline">{p.name}</Link>, value: p.units, hint: formatMoney(p.revenue) }))}
               format={(v) => `${v} u.`}
             />
           )}

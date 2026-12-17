@@ -21,7 +21,7 @@ export function Notifications() {
     const out = variants
       .filter((v) => stockLevel(v) === "out" && products.find((p) => p.id === v.productId)?.status === "active")
       .slice(0, 4)
-      .map((v) => ({ id: v.id, icon: AlertTriangle, title: `Agotado: ${products.find((p) => p.id === v.productId)?.name}`, detail: `${v.color} · ${v.size}`, href: `/inventory?level=out` }))
+      .map((v) => ({ id: v.id, icon: AlertTriangle, title: `Agotado: ${products.find((p) => p.id === v.productId)?.name}`, detail: `${v.color} · ${v.size}`, href: "/inventory" }))
     return [...pending, ...out]
   }, [orders, variants, products])
 

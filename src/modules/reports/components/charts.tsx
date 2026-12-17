@@ -116,7 +116,7 @@ export function BarList({ items, format = formatMoney, color = "var(--chart-1)",
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
               <div className="h-full rounded-full" style={{ width: `${(item.value / max) * 100}%`, backgroundColor: color }} />
             </div>
-            {item.hint ? <span className="w-16 shrink-0 text-right text-xs text-muted-foreground">{item.hint}</span> : null}
+            {item.hint ? <span className="w-24 shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground">{item.hint}</span> : null}
           </div>
         </li>
       ))}
