@@ -1,4 +1,4 @@
-import type { Customer, PlatformAuditEvent, RoleId, Store, StoreStatus, StoreUser, Supplier } from "@/types/domain"
+import type { Category, Customer, PlatformAuditEvent, RoleId, Store, StoreStatus, StoreUser, Supplier } from "@/types/domain"
 import type { DemoDatabase } from "@/services/demo-database"
 import type { MutationResult } from "./commerce"
 import { demoId, nowIso } from "@/lib/demo-clock"
@@ -80,4 +80,17 @@ export function setStoreStatus(db: DemoDatabase, storeId: string, status: StoreS
     },
     result: null,
   }
+}
+
+export function categorySlug(name: string): string {
+  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)
+}
+
+export function createCategory(db: DemoDatabase, name: string): MutationResult<Category> {
+  const clean = name.trim()
+  const slug = categorySlug(clean)
+  if (!clean || !slug) throw new DomainError("Escribe el nombre de la categoría.")
+  if (db.categories.some((c) => c.slug === slug)) throw new DomainError("Ya existe una categoría con ese nombre.")
+  const category: Category = { id: demoId("cat"), storeId: db.stores[0].id, name: clean, slug, description: "" }
+  return { patch: { categories: [...db.categories, category] }, result: category }
 }

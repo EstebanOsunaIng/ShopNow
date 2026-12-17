@@ -8,6 +8,7 @@ import { StatCard } from "@/components/shared/stat-card"
 import { Section } from "@/components/shared/section"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { StoreMonogram } from "@/components/shared/brand"
+import { isBackendEnabled } from "@/lib/supabase/config"
 import { DemoNotice } from "@/components/shared/demo-notice"
 import { BarList, TrendChart } from "@/modules/reports/components/charts"
 import { STORE_STATUS, SUBSCRIPTION_STATUS } from "@/config/labels"
@@ -45,7 +46,7 @@ export function PlatformOverview() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Resumen de la plataforma" description="Indicadores agregados de todas las tiendas. Los datos son simulados." />
+      <PageHeader title="Resumen de la plataforma" description={isBackendEnabled ? "Indicadores agregados de todas las tiendas." : "Indicadores agregados de todas las tiendas. Los datos son simulados."} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Tiendas activas" value={`${kpis.activeStores} de ${kpis.totalStores}`} icon={Store} hint={`${kpis.trialStores} en prueba · ${kpis.suspendedStores} suspendida${kpis.suspendedStores === 1 ? "" : "s"}`} />
@@ -118,7 +119,7 @@ export function PlatformOverview() {
           })}
         </ul>
       </Section>
-      <DemoNotice>Las métricas de las tiendas distintas a Casa Olivo son valores de ejemplo fijos.</DemoNotice>
+      {isBackendEnabled ? null : <DemoNotice>Las métricas de las tiendas distintas a Casa Olivo son valores de ejemplo fijos.</DemoNotice>}
     </div>
   )
 }

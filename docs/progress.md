@@ -8,7 +8,9 @@
 - No se conecta ningún servicio de producción (Supabase, pasarelas, WhatsApp, DIAN, Vercel).
 - Cualquier cambio de fase requiere autorización explícita del propietario del proyecto.
 
-En curso: **Fase 1 · Análisis y diseño del backend**. El modelo de datos, las políticas RLS y las funciones están escritos en `supabase/migrations/` y probados en un PostgreSQL local (`npm run db:test`). Ya están aplicados en el proyecto de pruebas `shopnow-staging` de Supabase (2026-12-17); la app sigue usando datos simulados hasta conectar el adaptador. Diseño y decisiones pendientes: `docs/backend/diseno-base-de-datos.md`.
+En curso: **Fase 2 · App conectada a Supabase (staging)**. Si las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` están definidas, la app usa la base real: inicio de sesión, registro, recuperación de contraseña, elección/creación de tienda, todas las operaciones del panel (vía RPC con permisos y RLS), tienda virtual con disponibilidad real, pedidos y consulta de pedido por número + correo, y panel de plataforma para administradores. Sin esas variables sigue funcionando como demostración en memoria. Ver `src/services/supabase/`.
+
+Fase 1 · Análisis y diseño del backend (terminada): El modelo de datos, las políticas RLS y las funciones están escritos en `supabase/migrations/` y probados en un PostgreSQL local (`npm run db:test`). Ya están aplicados en el proyecto de pruebas `shopnow-staging` de Supabase (2026-12-17); la app sigue usando datos simulados hasta conectar el adaptador. Diseño y decisiones pendientes: `docs/backend/diseno-base-de-datos.md`.
 
 ## Estado por área (2026-12-17)
 
@@ -44,6 +46,14 @@ No hay pruebas unitarias ni e2e de la interfaz todavía.
 
 ## Limitaciones conocidas
 
+Con Supabase (Fase 2):
+- Invitar usuarios por correo aún no está disponible (necesita una función de servidor con la clave privada). La persona se registra y luego se le asigna el rol.
+- Tras cada operación se recargan todos los datos de la tienda; suficiente para tiendas pequeñas, se optimizará con recargas parciales.
+- Fotos de productos: aún se muestran ilustraciones por color; la subida a Storage queda para la siguiente iteración.
+- El correo de confirmación de Supabase gratuito tiene un límite bajo de envíos por hora; para producción se necesita un SMTP propio.
+- `place_order` es público: falta captcha/límite de intentos antes de producción.
+
+Demostración (sin variables):
 - El estado vive en memoria (Zustand). Recargar la página o abrir una URL directamente reinicia los datos de demostración. La navegación interna conserva los cambios.
 - Las métricas de tiendas distintas a Casa Olivo son valores fijos de ejemplo.
 - Una ruta dinámica con un id inexistente responde 200 y muestra un estado "no encontrado" en el cliente, no un 404 real.

@@ -3,6 +3,8 @@ import type { DemoDatabase } from "./demo-database"
 import { useDemoStore } from "@/stores/demo-store"
 import * as commerce from "./mock/commerce"
 import * as admin from "./mock/admin"
+import { isBackendEnabled } from "@/lib/supabase/config"
+import { supabaseServices } from "./supabase/adapter"
 
 /** Simulated network latency so loading states are visible in the demo. */
 const LATENCY_MS = 450
@@ -22,11 +24,14 @@ async function run<T>(mutation: (db: DemoDatabase) => commerce.MutationResult<T>
 const userId = () => useDemoStore.getState().currentUserId
 const storeId = () => useDemoStore.getState().db.stores[0].id
 
-/** Mock adapter. Swap this object for a Supabase-backed implementation later. */
-export const services: Services = {
+/** Mock adapter: in-memory demo data (used when Supabase is not configured). */
+const mockServices: Services = {
   products: {
     save: (input, id) => run((db) => commerce.saveProduct(db, input, id, userId())),
     setStatus: async (id, status) => void (await run((db) => commerce.setProductStatus(db, id, status))),
+  },
+  categories: {
+    create: (name) => run((db) => admin.createCategory(db, name)),
   },
   inventory: {
     registerMovement: (input) => run((db) => commerce.registerManualMovement(db, input)),
@@ -63,3 +68,6 @@ export const services: Services = {
     setStoreStatus: async (id, status, reason) => void (await run((db) => admin.setStoreStatus(db, id, status, reason))),
   },
 }
+
+/** Supabase adapter when NEXT_PUBLIC_SUPABASE_* are set; otherwise the demo. */
+export const services: Services = isBackendEnabled ? supabaseServices : mockServices

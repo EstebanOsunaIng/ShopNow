@@ -12,6 +12,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { useCart } from "@/stores/cart-store"
 import { useStorefront } from "./use-storefront"
 import { cn } from "@/lib/utils"
+import { isBackendEnabled } from "@/lib/supabase/config"
 
 export function StorefrontShell({ slug, children }: { slug: string; children: React.ReactNode }) {
   const { store, categories } = useStorefront(slug)
@@ -46,7 +47,7 @@ export function StorefrontShell({ slug, children }: { slug: string; children: Re
   return (
     <div className="storefront flex min-h-dvh flex-col bg-background text-foreground" style={{ "--brand": store.brandColor } as React.CSSProperties}>
       <div className="bg-[var(--brand)] px-4 py-1.5 text-center text-xs text-white">
-        Envíos en {store.city} y área metropolitana · Coordina tu pago por WhatsApp
+        {store.city ? `Envíos en ${store.city} y área metropolitana · ` : ""}Coordina tu pago por WhatsApp
       </div>
       <header className="sticky top-0 z-30 border-b border-foreground/5 bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
@@ -91,7 +92,7 @@ export function StorefrontShell({ slug, children }: { slug: string; children: Re
           <div className="text-sm text-foreground/75">
             <p className="font-medium text-foreground">Visítanos</p>
             <p className="mt-2">{store.address}</p>
-            <p>{store.city} · {store.phone}</p>
+            <p>{[store.city, store.phone].filter(Boolean).join(" · ")}</p>
           </div>
           <div className="text-sm">
             <p className="font-medium">Contacto</p>
@@ -102,7 +103,7 @@ export function StorefrontShell({ slug, children }: { slug: string; children: Re
           </div>
         </div>
         <div className="border-t border-foreground/5 py-4 text-center text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5"><BrandMark className="size-4 rounded" /> Tienda creada con ShopNow · Prototipo, sin pagos reales</span>
+          <span className="inline-flex items-center gap-1.5"><BrandMark className="size-4 rounded" /> Tienda creada con ShopNow{isBackendEnabled ? "" : " · Prototipo, sin pagos reales"}</span>
         </div>
       </footer>
     </div>

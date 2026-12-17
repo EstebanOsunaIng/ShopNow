@@ -20,6 +20,7 @@ import { OrderTimeline } from "./order-timeline"
 
 export function OrderDetail({ id }: { id: string }) {
   const orders = useCollection("orders")
+  const storeName = useCollection("stores")[0]?.name ?? "la tienda"
   const sales = useCollection("sales")
   const { customerById, variantById, reserved, userById } = useLookups()
   const order = orders.find((o) => o.id === id)
@@ -100,7 +101,7 @@ export function OrderDetail({ id }: { id: string }) {
                     { label: "Correo", value: customer.email },
                   ]} />
                   <Button size="sm" variant="outline" className="mt-4" asChild>
-                    <a href={`https://wa.me/57${customer.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hola ${customer.name.split(" ")[0]}, te escribimos de Casa Olivo sobre tu pedido ${order.number}.`)}`} target="_blank" rel="noreferrer"><MessageCircle /> Escribir por WhatsApp</a>
+                    <a href={`https://wa.me/57${customer.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hola ${customer.name.split(" ")[0]}, te escribimos de ${storeName} sobre tu pedido ${order.number}.`)}`} target="_blank" rel="noreferrer"><MessageCircle /> Escribir por WhatsApp</a>
                   </Button>
                 </>
               ) : null}
