@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { AlertTriangle, Loader2, ShieldOff } from "lucide-react"
@@ -40,19 +40,21 @@ function messageOf(error: unknown): string {
 }
 
 /** Redirects to /login when the session ends (logout in another tab, expired refresh token). */
-function useSignedOutRedirect(enabled: boolean) {
+function useSignedOutRedirect(onSignedOut: () => void) {
   const router = useRouter()
   useEffect(() => {
-    if (!enabled) return
     const { data } = supabase().auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
-        useDemoStore.getState().reset()
+        // Hide the screens first; the login page clears the cache.
+        onSignedOut()
         router.replace("/login")
       }
     })
     return () => data.subscription.unsubscribe()
-  }, [enabled, router])
+  }, [onSignedOut, router])
 }
+
+const LOADING: Status = { kind: "loading" }
 
 export function AdminGate({ children }: { children: React.ReactNode }) {
   if (!isBackendEnabled) return <>{children}</>
@@ -62,8 +64,8 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
 function AdminGateInner({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
-  const [status, setStatus] = useState<Status>({ kind: "loading" })
-  useSignedOutRedirect(true)
+  const [status, setStatus] = useState<Status>(LOADING)
+  useSignedOutRedirect(useCallback(() => setStatus(LOADING), []))
 
   const [attempt, setAttempt] = useState(0)
   const [next] = useState(pathname)
@@ -137,8 +139,8 @@ export function PlatformGate({ children }: { children: React.ReactNode }) {
 
 function PlatformGateInner({ children }: { children: React.ReactNode }) {
   const router = useRouter()
-  const [status, setStatus] = useState<Status>({ kind: "loading" })
-  useSignedOutRedirect(true)
+  const [status, setStatus] = useState<Status>(LOADING)
+  useSignedOutRedirect(useCallback(() => setStatus(LOADING), []))
 
   useEffect(() => {
     let cancelled = false

@@ -46,7 +46,7 @@ export function PlatformOverview() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Resumen de la plataforma" description="Indicadores agregados de todas las tiendas. Los datos son simulados." />
+      <PageHeader title="Resumen de la plataforma" description={isBackendEnabled ? "Indicadores agregados de todas las tiendas." : "Indicadores agregados de todas las tiendas. Los datos son simulados."} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Tiendas activas" value={`${kpis.activeStores} de ${kpis.totalStores}`} icon={Store} hint={`${kpis.trialStores} en prueba · ${kpis.suspendedStores} suspendida${kpis.suspendedStores === 1 ? "" : "s"}`} />

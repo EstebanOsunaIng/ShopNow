@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
@@ -15,6 +15,7 @@ import { Field, describedBy } from "@/components/shared/field"
 import { DemoNotice } from "@/components/shared/demo-notice"
 import { isBackendEnabled, supabase } from "@/lib/supabase/client"
 import { authErrorMessage } from "./auth-errors"
+import { useDemoStore } from "@/stores/demo-store"
 
 const schema = z.object({
   email: z.email("Ingresa un correo válido."),
@@ -36,6 +37,11 @@ export function LoginForm() {
       : { email: "mariana@casaolivo.example", password: "demo-1234", remember: true },
   })
   const remember = useWatch({ control, name: "remember" })
+
+  // Clear any store data left in memory by a previous session in this tab.
+  useEffect(() => {
+    if (isBackendEnabled) useDemoStore.getState().reset()
+  }, [])
 
   async function onSubmit(values: Values) {
     setFormError(null)

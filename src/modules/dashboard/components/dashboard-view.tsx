@@ -31,6 +31,7 @@ export function DashboardView() {
   const orders = useCollection("orders")
   const activity = useCollection("activity")
   const user = useCurrentUser()
+  const storeName = useCollection("stores")[0]?.name ?? "tu tienda"
 
   const data = useMemo(() => {
     const today = periodFromDays("today").range
@@ -63,7 +64,7 @@ export function DashboardView() {
     <>
       <PageHeader
         title={`Hola, ${user.name.split(" ")[0]}`}
-        description="Así va Casa Olivo. Las cifras comparan el periodo elegido con el periodo anterior de igual duración."
+        description={`Así va ${storeName}. Las cifras comparan el periodo elegido con el periodo anterior de igual duración.`}
         actions={<PeriodFilter value={period} onChange={setPeriod} />}
       />
 

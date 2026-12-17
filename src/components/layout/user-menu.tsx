@@ -26,7 +26,7 @@ export function UserMenu() {
   async function signOut() {
     await supabase().auth.signOut()
     setActiveStoreId(null)
-    useDemoStore.getState().reset()
+    // The cache is cleared on the login page, once these screens are unmounted.
     router.replace("/login")
   }
 
