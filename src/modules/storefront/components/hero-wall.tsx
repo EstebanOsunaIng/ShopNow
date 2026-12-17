@@ -152,18 +152,18 @@ export function HeroWall({ store, slug, products }: HeroWallProps) {
   return (
     <section className="relative overflow-hidden" aria-labelledby="hero-title">
       <div className="relative mx-auto max-w-3xl px-4 pt-12 text-center sm:px-6 sm:pt-16">
-        <p className="text-xs font-medium tracking-[0.25em] text-[var(--brand)] uppercase">Nueva temporada</p>
+        <p className="text-xs font-medium tracking-[0.25em] text-[var(--brand-ink)] uppercase">Nueva temporada</p>
         <h1 id="hero-title" className="mt-4 font-display text-[2.5rem] leading-[1.02] font-medium tracking-tight text-balance sm:text-6xl md:text-[4.25rem]">
           {store.tagline}
         </h1>
-        <p className="mx-auto mt-4 max-w-xl text-base text-pretty text-neutral-600 sm:text-lg">{store.description}</p>
+        <p className="mx-auto mt-4 max-w-xl text-base text-pretty text-foreground/75 sm:text-lg">{store.description}</p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <Button size="lg" className="h-12 rounded-full bg-[var(--brand)] px-7 text-white hover:bg-[var(--brand)]/90" asChild>
             <Link href={`/shop/${slug}/catalog`}>
               Ver la colección <ArrowRight />
             </Link>
           </Button>
-          <Button size="lg" variant="outline" className="h-12 rounded-full bg-white/70 px-7" asChild>
+          <Button size="lg" variant="outline" className="h-12 rounded-full bg-card/70 px-7" asChild>
             <Link href="#new">Recién llegados</Link>
           </Button>
         </div>
@@ -186,18 +186,18 @@ export function HeroWall({ store, slug, products }: HeroWallProps) {
               }}
               className="absolute -top-[95px] -left-[60px] w-[120px] will-change-transform sm:-top-[150px] sm:-left-[95px] sm:w-[190px]"
             >
-              <Link href={`/shop/${slug}/product/${p.id}`} draggable={false} className="group block overflow-hidden rounded-xl bg-white shadow-[0_18px_40px_-18px_rgba(0,0,0,0.35)] ring-1 ring-black/5">
+              <Link href={`/shop/${slug}/product/${p.id}`} draggable={false} className="group block overflow-hidden rounded-xl bg-card shadow-[0_18px_40px_-18px_rgba(0,0,0,0.35)] ring-1 ring-foreground/5">
                 <GarmentArt glyph={p.glyph} tone={p.images[0].tone} label={p.name} className="aspect-[4/5] w-full rounded-none" />
                 <span className="flex items-center justify-between gap-2 px-2.5 py-2 text-[11px] sm:text-xs">
-                  <span className="truncate font-medium text-neutral-900 group-hover:underline">{p.name}</span>
-                  <span className="hidden shrink-0 text-neutral-500 tabular sm:inline">{formatMoney(p.price)}</span>
+                  <span className="truncate font-medium text-foreground group-hover:underline">{p.name}</span>
+                  <span className="hidden shrink-0 text-muted-foreground tabular sm:inline">{formatMoney(p.price)}</span>
                 </span>
               </Link>
             </li>
           ))}
         </ul>
       </div>
-      <p className="flex items-center justify-center gap-1.5 pb-8 text-xs text-neutral-500">
+      <p className="flex items-center justify-center gap-1.5 pb-8 text-xs text-muted-foreground">
         <Hand className="size-3.5" aria-hidden /> Desliza para explorar
       </p>
     </section>

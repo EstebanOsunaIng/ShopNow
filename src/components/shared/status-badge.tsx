@@ -7,7 +7,7 @@ const TONES: Record<Tone, string> = {
   warning: "bg-warning-soft text-warning ring-warning/25",
   danger: "bg-danger-soft text-danger ring-danger/20",
   info: "bg-info-soft text-info ring-info/20",
-  primary: "bg-accent text-accent-foreground ring-primary/15",
+  primary: "bg-highlight-soft text-highlight ring-highlight/20",
 }
 
 const DOTS: Record<Tone, string> = {
@@ -16,7 +16,7 @@ const DOTS: Record<Tone, string> = {
   warning: "bg-warning",
   danger: "bg-danger",
   info: "bg-info",
-  primary: "bg-primary",
+  primary: "bg-highlight",
 }
 
 export function StatusBadge({ tone, children, className, dot = true }: { tone: Tone; children: React.ReactNode; className?: string; dot?: boolean }) {

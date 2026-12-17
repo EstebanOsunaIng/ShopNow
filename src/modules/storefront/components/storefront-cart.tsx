@@ -61,16 +61,16 @@ export function StorefrontCart({ slug }: { slug: string }) {
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
         <CheckCircle2 className="mx-auto size-12 text-success" aria-hidden />
         <h1 className="mt-4 font-display text-3xl font-semibold">¡Recibimos tu pedido!</h1>
-        <p className="mt-2 text-neutral-600">Tu número de pedido es <span className="font-semibold text-neutral-900">{placed.number}</span>. {store.name} revisará la disponibilidad y te contactará para confirmar el pago y la entrega.</p>
-        <div className="mt-6 rounded-lg bg-white p-4 text-left text-sm ring-1 ring-black/5">
-          {placed.items.map((i) => <p key={i.variantId} className="flex justify-between py-0.5"><span>{i.quantity} × {i.productName} <span className="text-neutral-500">({i.variantLabel})</span></span><span className="tabular">{formatMoney(i.unitPrice * i.quantity)}</span></p>)}
-          <p className="mt-2 flex justify-between border-t border-black/5 pt-2 font-semibold"><span>Total</span><span className="tabular">{formatMoney(placed.total)}</span></p>
+        <p className="mt-2 text-foreground/75">Tu número de pedido es <span className="font-semibold text-foreground">{placed.number}</span>. {store.name} revisará la disponibilidad y te contactará para confirmar el pago y la entrega.</p>
+        <div className="mt-6 rounded-lg bg-card p-4 text-left text-sm ring-1 ring-foreground/5">
+          {placed.items.map((i) => <p key={i.variantId} className="flex justify-between py-0.5"><span>{i.quantity} × {i.productName} <span className="text-muted-foreground">({i.variantLabel})</span></span><span className="tabular">{formatMoney(i.unitPrice * i.quantity)}</span></p>)}
+          <p className="mt-2 flex justify-between border-t border-foreground/5 pt-2 font-semibold"><span>Total</span><span className="tabular">{formatMoney(placed.total)}</span></p>
         </div>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button asChild className="bg-[var(--brand)] text-white hover:bg-[var(--brand)]/90"><a href={wa} target="_blank" rel="noreferrer"><MessageCircle /> Escribir por WhatsApp</a></Button>
           <Button asChild variant="outline"><Link href={`/shop/${slug}/account`}>Ver mis pedidos</Link></Button>
         </div>
-        <p className="mt-6 text-xs text-neutral-500">Simulado: el pedido aparece en el panel de la tienda como “Pendiente de confirmación”. No se realizó ningún cobro.</p>
+        <p className="mt-6 text-xs text-muted-foreground">Simulado: el pedido aparece en el panel de la tienda como “Pendiente de confirmación”. No se realizó ningún cobro.</p>
       </div>
     )
   }
@@ -117,7 +117,7 @@ export function StorefrontCart({ slug }: { slug: string }) {
       <h1 className="font-display text-3xl font-semibold">Tu carrito</h1>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-8">
-          <ul className="divide-y divide-black/5 rounded-lg bg-white ring-1 ring-black/5">
+          <ul className="divide-y divide-foreground/5 rounded-lg bg-card ring-1 ring-foreground/5">
             {lines.map((l) => (
               <li key={l.variantId} className="flex gap-4 p-4">
                 <Link href={`/shop/${slug}/product/${l.product.id}`} className="shrink-0"><GarmentArt glyph={l.product.glyph} tone={l.variant.colorHex} className="h-24 w-20" /></Link>
@@ -125,12 +125,12 @@ export function StorefrontCart({ slug }: { slug: string }) {
                   <div className="flex justify-between gap-2">
                     <div className="min-w-0">
                       <Link href={`/shop/${slug}/product/${l.product.id}`} className="font-medium hover:underline">{l.product.name}</Link>
-                      <p className="text-sm text-neutral-500">{variantLabel(l.variant)}</p>
+                      <p className="text-sm text-muted-foreground">{variantLabel(l.variant)}</p>
                     </div>
                     <p className="tabular font-medium">{formatMoney(l.unitPrice * l.quantity)}</p>
                   </div>
                   <div className="mt-auto flex items-center justify-between pt-2">
-                    <div className="flex h-9 items-center rounded-md border border-black/15">
+                    <div className="flex h-9 items-center rounded-md border border-foreground/15">
                       <button type="button" className="px-2.5 disabled:opacity-40" aria-label={`Restar ${l.product.name}`} disabled={l.quantity <= 1} onClick={() => setQuantity(slug, l.variantId, l.quantity - 1)}><Minus className="size-3.5" /></button>
                       <span className="tabular w-7 text-center text-sm">{l.quantity}</span>
                       <button type="button" className="px-2.5 disabled:opacity-40" aria-label={`Sumar ${l.product.name}`} disabled={l.quantity >= l.available} onClick={() => setQuantity(slug, l.variantId, l.quantity + 1)}><Plus className="size-3.5" /></button>
@@ -143,9 +143,9 @@ export function StorefrontCart({ slug }: { slug: string }) {
             ))}
           </ul>
 
-          <section aria-labelledby="checkout-data" className="rounded-lg bg-white p-5 ring-1 ring-black/5">
+          <section aria-labelledby="checkout-data" className="rounded-lg bg-card p-5 ring-1 ring-foreground/5">
             <h2 id="checkout-data" className="font-display text-xl font-semibold">Tus datos</h2>
-            <p className="mt-1 text-sm text-neutral-600">No necesitas crear una cuenta. Usaremos estos datos solo para gestionar tu pedido.</p>
+            <p className="mt-1 text-sm text-foreground/75">No necesitas crear una cuenta. Usaremos estos datos solo para gestionar tu pedido.</p>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Nombre completo" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2"><Input autoComplete="name" {...describedBy("name", errors.name?.message)} {...register("name")} /></Field>
               <Field label="Correo" htmlFor="email" error={errors.email?.message} required><Input type="email" autoComplete="email" {...describedBy("email", errors.email?.message)} {...register("email")} /></Field>
@@ -155,9 +155,9 @@ export function StorefrontCart({ slug }: { slug: string }) {
               <legend className="mb-2 text-sm font-medium">Entrega</legend>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {([["delivery", "Envío a domicilio", formatMoney(SHIPPING_FEE)], ["pickup", "Recoger en tienda", "Gratis"]] as const).map(([value, label, price]) => (
-                  <label key={value} className={cn("flex cursor-pointer items-center justify-between rounded-md border border-black/10 px-3 py-3 text-sm", delivery === value && "border-[var(--brand)] ring-1 ring-[var(--brand)]")}>
+                  <label key={value} className={cn("flex cursor-pointer items-center justify-between rounded-md border border-foreground/10 px-3 py-3 text-sm", delivery === value && "border-[var(--brand)] ring-1 ring-[var(--brand)]")}>
                     <span className="flex items-center gap-2"><input type="radio" value={value} className="accent-[var(--brand)]" checked={delivery === value} onChange={() => setValue("deliveryMethod", value, { shouldValidate: true })} />{label}</span>
-                    <span className="text-neutral-500">{price}</span>
+                    <span className="text-muted-foreground">{price}</span>
                   </label>
                 ))}
               </div>
@@ -167,19 +167,19 @@ export function StorefrontCart({ slug }: { slug: string }) {
               {delivery === "delivery" ? (
                 <Field label="Dirección" htmlFor="address" error={errors.address?.message} required><Input autoComplete="street-address" {...describedBy("address", errors.address?.message)} {...register("address")} /></Field>
               ) : (
-                <div className="text-sm text-neutral-600"><p className="font-medium text-neutral-900">Recoge en</p><p>{store.address}</p></div>
+                <div className="text-sm text-foreground/75"><p className="font-medium text-foreground">Recoge en</p><p>{store.address}</p></div>
               )}
             </div>
             <fieldset className="mt-5">
               <legend className="mb-2 text-sm font-medium">¿Cómo prefieres pagar?</legend>
               <div className="flex flex-wrap gap-2">
                 {(["transfer", "nequi", "cash", "card"] as const).map((m) => (
-                  <button key={m} type="button" aria-pressed={payment === m} onClick={() => setValue("paymentMethod", m)} className={cn("h-9 rounded-full border border-black/15 px-4 text-sm", payment === m && "border-[var(--brand)] bg-[var(--brand)] text-white")}>
+                  <button key={m} type="button" aria-pressed={payment === m} onClick={() => setValue("paymentMethod", m)} className={cn("h-9 rounded-full border border-foreground/15 px-4 text-sm", payment === m && "border-[var(--brand)] bg-[var(--brand)] text-white")}>
                     {m === "cash" ? "Efectivo contra entrega" : m === "card" ? "Tarjeta en tienda" : PAYMENT_METHOD[m].label}
                   </button>
                 ))}
               </div>
-              <p className="mt-2 text-xs text-neutral-500">No cobramos en línea. La tienda te confirma el pedido y coordina el pago contigo.</p>
+              <p className="mt-2 text-xs text-muted-foreground">No cobramos en línea. La tienda te confirma el pedido y coordina el pago contigo.</p>
             </fieldset>
             <Field label="Notas para la tienda" htmlFor="notes" error={errors.notes?.message} className="mt-4"><Textarea rows={2} {...describedBy("notes", errors.notes?.message)} {...register("notes")} placeholder="Ej. horario de entrega preferido" /></Field>
             <label className="mt-4 flex items-start gap-2 text-sm">
@@ -191,19 +191,19 @@ export function StorefrontCart({ slug }: { slug: string }) {
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-lg bg-white p-5 ring-1 ring-black/5">
+          <div className="rounded-lg bg-card p-5 ring-1 ring-foreground/5">
             <h2 className="font-display text-xl font-semibold">Resumen</h2>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-neutral-600">Subtotal ({lines.reduce((a, l) => a + l.quantity, 0)} artículos)</dt><dd className="tabular">{formatMoney(totals.subtotal)}</dd></div>
-              <div className="flex justify-between"><dt className="text-neutral-600">Envío</dt><dd className="tabular">{shipping ? formatMoney(shipping) : "Gratis"}</dd></div>
-              <div className="flex justify-between border-t border-black/5 pt-3 text-base font-semibold"><dt>Total</dt><dd className="tabular">{formatMoney(totals.total)}</dd></div>
+              <div className="flex justify-between"><dt className="text-foreground/75">Subtotal ({lines.reduce((a, l) => a + l.quantity, 0)} artículos)</dt><dd className="tabular">{formatMoney(totals.subtotal)}</dd></div>
+              <div className="flex justify-between"><dt className="text-foreground/75">Envío</dt><dd className="tabular">{shipping ? formatMoney(shipping) : "Gratis"}</dd></div>
+              <div className="flex justify-between border-t border-foreground/5 pt-3 text-base font-semibold"><dt>Total</dt><dd className="tabular">{formatMoney(totals.total)}</dd></div>
             </dl>
             <Button type="submit" size="lg" className="mt-5 w-full bg-[var(--brand)] text-white hover:bg-[var(--brand)]/90" disabled={pending || overStock.length > 0}>
               {pending ? <Loader2 className="animate-spin" /> : null}
               Enviar pedido
             </Button>
             {overStock.length > 0 ? <p className="mt-2 text-xs text-danger">Ajusta las cantidades marcadas para continuar.</p> : null}
-            <p className="mt-3 text-center text-xs text-neutral-500">Al enviar, tu pedido queda pendiente de confirmación por la tienda.</p>
+            <p className="mt-3 text-center text-xs text-muted-foreground">Al enviar, tu pedido queda pendiente de confirmación por la tienda.</p>
           </div>
           <DemoNotice className="mt-3">Demostración: no se procesan pagos ni se envían mensajes reales.</DemoNotice>
         </aside>

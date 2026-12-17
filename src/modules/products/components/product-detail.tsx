@@ -187,7 +187,7 @@ export function ProductDetail({ id }: { id: string }) {
               </TableBody>
             </Table>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">Disponible = stock físico − unidades reservadas por pedidos en curso. Para modificar existencias registra una entrada, salida o ajuste en <Link href="/inventory/entries" className="text-primary hover:underline">Inventario</Link>.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Disponible = stock físico − unidades reservadas por pedidos en curso. Para modificar existencias registra una entrada, salida o ajuste en <Link href="/inventory/entries" className="text-highlight hover:underline">Inventario</Link>.</p>
         </TabsContent>
 
         <TabsContent value="movements" className="mt-4">
@@ -247,7 +247,7 @@ export function ProductDetail({ id }: { id: string }) {
                   {productSales.flatMap((s) =>
                     s.items.filter((i) => i.productId === id).map((i) => (
                       <TableRow key={`${s.id}-${i.variantId}`}>
-                        <TableCell><Link className="font-medium text-primary hover:underline" href={`/sales/${s.id}`}>{s.number}</Link></TableCell>
+                        <TableCell><Link className="font-medium text-highlight hover:underline" href={`/sales/${s.id}`}>{s.number}</Link></TableCell>
                         <TableCell className="text-muted-foreground">{formatDateTime(s.date)}</TableCell>
                         <TableCell>{i.variantLabel}</TableCell>
                         <TableCell className="tabular text-right">{i.quantity}</TableCell>

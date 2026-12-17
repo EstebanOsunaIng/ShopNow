@@ -93,7 +93,7 @@ export function RegisterForm() {
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        ¿Ya tienes cuenta? <Link href="/login" className="font-medium text-primary hover:underline">Inicia sesión</Link>
+        ¿Ya tienes cuenta? <Link href="/login" className="font-medium text-highlight hover:underline">Inicia sesión</Link>
       </p>
     </div>
   )

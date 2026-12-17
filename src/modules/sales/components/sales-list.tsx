@@ -49,7 +49,7 @@ export function SalesList() {
   const kpis = computeKpis(sales, returns, period.range)
 
   const columns: Column<Sale>[] = [
-    { id: "number", header: "Venta", sortValue: (s) => s.number, cell: (s) => <Link href={`/sales/${s.id}`} className="font-medium text-primary hover:underline">{s.number}</Link> },
+    { id: "number", header: "Venta", sortValue: (s) => s.number, cell: (s) => <Link href={`/sales/${s.id}`} className="font-medium text-highlight hover:underline">{s.number}</Link> },
     { id: "date", header: "Fecha", sortValue: (s) => s.date, cell: (s) => <span className="text-muted-foreground">{formatDateTime(s.date)}</span> },
     { id: "customer", header: "Cliente", hideOnMobile: true, cell: (s) => (s.customerId ? customerById.get(s.customerId)?.name : <span className="text-muted-foreground">Consumidor final</span>) },
     { id: "items", header: "Artículos", align: "right", hideOnMobile: true, cell: (s) => s.items.reduce((a, i) => a + i.quantity, 0) },

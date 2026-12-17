@@ -30,7 +30,7 @@ export function ReturnsList() {
   const columns: Column<SaleReturn>[] = [
     { id: "number", header: "Devolución", sortValue: (r) => r.number, cell: (r) => <span className="font-medium">{r.number}</span> },
     { id: "date", header: "Fecha", sortValue: (r) => r.date, cell: (r) => <span className="text-muted-foreground">{formatDateTime(r.date)}</span> },
-    { id: "sale", header: "Venta", cell: (r) => <Link href={`/sales/${r.saleId}`} className="text-primary hover:underline">{sales.find((s) => s.id === r.saleId)?.number}</Link> },
+    { id: "sale", header: "Venta", cell: (r) => <Link href={`/sales/${r.saleId}`} className="text-highlight hover:underline">{sales.find((s) => s.id === r.saleId)?.number}</Link> },
     { id: "items", header: "Prendas", hideOnMobile: true, cell: (r) => <div className="max-w-72 space-y-0.5">{r.items.map((i) => <p key={i.variantId} className="truncate text-xs">{i.quantity} × {i.productName} · {i.variantLabel} <StatusBadge tone={i.condition === "resellable" ? "success" : "danger"} dot={false} className="ml-1 px-1.5 py-0 text-[10px]">{i.condition === "resellable" ? "Buen estado" : "Dañada"}</StatusBadge></p>)}</div> },
     { id: "reason", header: "Motivo", hideOnMobile: true, cell: (r) => <span className="text-muted-foreground">{r.reason}</span> },
     { id: "user", header: "Registró", hideOnMobile: true, cell: (r) => userById.get(r.userId)?.name },

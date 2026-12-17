@@ -22,7 +22,7 @@ export function CustomerHistoryTable({ rows, pageSize = 10 }: { rows: HistoryRow
   const columns: Column<HistoryRow>[] = [
     { id: "date", header: "Fecha", sortValue: (r) => r.date, cell: (r) => <span className="text-muted-foreground">{formatDateTime(r.date)}</span> },
     { id: "type", header: "Tipo", cell: (r) => (r.kind === "sale" ? (r.ref.channel === "online" ? "Venta en línea" : "Compra en tienda") : "Pedido en línea") },
-    { id: "number", header: "Número", cell: (r) => <Link href={r.kind === "sale" ? `/sales/${r.id}` : `/orders/${r.id}`} className="font-medium text-primary hover:underline">{r.ref.number}</Link> },
+    { id: "number", header: "Número", cell: (r) => <Link href={r.kind === "sale" ? `/sales/${r.id}` : `/orders/${r.id}`} className="font-medium text-highlight hover:underline">{r.ref.number}</Link> },
     { id: "items", header: "Productos", hideOnMobile: true, cell: (r) => <span className="block max-w-72 truncate text-muted-foreground">{r.ref.items.map((i) => `${i.quantity}× ${i.productName}`).join(", ")}</span> },
     { id: "pay", header: "Pago", hideOnMobile: true, cell: (r) => PAYMENT_METHOD[r.ref.paymentMethod].label },
     { id: "total", header: "Total", align: "right", sortValue: (r) => r.ref.total, cell: (r) => formatMoney(r.ref.total) },

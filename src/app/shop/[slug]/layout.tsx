@@ -8,7 +8,7 @@ export function generateStaticParams() {
 
 export default function StorefrontLayout({ children, params }: LayoutProps<"/shop/[slug]">) {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[#fbfaf7]" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-background" />}>
       {params.then(({ slug }) => <StorefrontShell slug={slug}>{children}</StorefrontShell>)}
     </Suspense>
   )

@@ -72,7 +72,7 @@ export function DashboardView() {
         <span className="text-muted-foreground">Ventas <span className="tabular font-medium text-foreground">{formatMoney(todayKpis.revenue)}</span></span>
         <span className="text-muted-foreground">Transacciones <span className="tabular font-medium text-foreground">{todayKpis.transactions}</span></span>
         <span className="text-muted-foreground">Unidades <span className="tabular font-medium text-foreground">{todayKpis.units}</span></span>
-        <Link href="/cash-register" className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+        <Link href="/cash-register" className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-highlight hover:underline">
           Ver caja del día <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       </div>

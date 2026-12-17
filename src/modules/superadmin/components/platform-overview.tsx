@@ -98,7 +98,7 @@ export function PlatformOverview() {
         </Section>
       </div>
 
-      <Section title="Tiendas recientes" action={<Link href="/superadmin/stores" className="text-sm font-medium text-primary hover:underline">Ver todas</Link>} bodyClassName="p-0" flush>
+      <Section title="Tiendas recientes" action={<Link href="/superadmin/stores" className="text-sm font-medium text-highlight hover:underline">Ver todas</Link>} bodyClassName="p-0" flush>
         <ul className="divide-y">
           {[...stores].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4).map((s) => {
             const sub = subscriptions.find((x) => x.storeId === s.id)

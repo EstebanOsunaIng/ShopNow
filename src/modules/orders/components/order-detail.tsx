@@ -95,7 +95,7 @@ export function OrderDetail({ id }: { id: string }) {
               {customer ? (
                 <>
                   <DetailList items={[
-                    { label: "Nombre", value: <Link href={`/customers/${customer.id}`} className="text-primary hover:underline">{customer.name}</Link> },
+                    { label: "Nombre", value: <Link href={`/customers/${customer.id}`} className="text-highlight hover:underline">{customer.name}</Link> },
                     { label: "Celular", value: customer.phone },
                     { label: "Correo", value: customer.email },
                   ]} />
@@ -121,7 +121,7 @@ export function OrderDetail({ id }: { id: string }) {
                   ? "La reserva fue liberada al cancelar el pedido."
                   : "Las unidades se descontaron del inventario al entregar el pedido."}
             </p>
-            {sale ? <p className="mt-2 text-sm">Venta generada: <Link href={`/sales/${sale.id}`} className="font-medium text-primary hover:underline">{sale.number}</Link></p> : null}
+            {sale ? <p className="mt-2 text-sm">Venta generada: <Link href={`/sales/${sale.id}`} className="font-medium text-highlight hover:underline">{sale.number}</Link></p> : null}
             <DemoNotice className="mt-3">Política de demostración: la venta se registra al marcar el pedido como entregado. La política definitiva está pendiente de decisión.</DemoNotice>
           </Section>
         </div>

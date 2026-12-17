@@ -30,7 +30,7 @@ export function OrdersList() {
   const rows = orders.filter((o) => (tab === "all" || o.status === tab) && (delivery === ALL || o.deliveryMethod === delivery) && matches(query, o.number, customerById.get(o.customerId)?.name, ...o.items.map((i) => i.productName)))
 
   const columns: Column<Order>[] = [
-    { id: "number", header: "Pedido", sortValue: (o) => o.number, cell: (o) => <Link href={`/orders/${o.id}`} className="font-medium text-primary hover:underline">{o.number}</Link> },
+    { id: "number", header: "Pedido", sortValue: (o) => o.number, cell: (o) => <Link href={`/orders/${o.id}`} className="font-medium text-highlight hover:underline">{o.number}</Link> },
     { id: "customer", header: "Cliente", sortValue: (o) => customerById.get(o.customerId)?.name ?? "", cell: (o) => customerById.get(o.customerId)?.name },
     { id: "date", header: "Fecha", hideOnMobile: true, sortValue: (o) => o.date, cell: (o) => <span className="text-muted-foreground">{formatDateTime(o.date)}</span> },
     { id: "items", header: "Artículos", align: "right", hideOnMobile: true, cell: (o) => o.items.reduce((a, i) => a + i.quantity, 0) },

@@ -40,7 +40,7 @@ export function LoginForm() {
     <div>
       <div className="text-center">
         <h1 className="font-display text-4xl font-medium tracking-tight">
-          Bienvenido <em className="text-primary">de nuevo</em>
+          Bienvenido <em className="text-highlight">de nuevo</em>
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">Ingresa al panel de tu tienda.</p>
       </div>
@@ -48,13 +48,13 @@ export function LoginForm() {
         <Field label="Correo electrónico" htmlFor="email" error={errors.email?.message}>
           <div className="relative">
             <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input type="email" autoComplete="email" className="h-11 bg-white/80 pl-9" {...describedBy("email", errors.email?.message)} {...register("email")} />
+            <Input type="email" autoComplete="email" className="h-11 bg-card/80 pl-9" {...describedBy("email", errors.email?.message)} {...register("email")} />
           </div>
         </Field>
         <Field label="Contraseña" htmlFor="password" error={errors.password?.message}>
           <div className="relative">
             <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input type={show ? "text" : "password"} autoComplete="current-password" className="h-11 bg-white/80 pr-9 pl-9" {...describedBy("password", errors.password?.message)} {...register("password")} />
+            <Input type={show ? "text" : "password"} autoComplete="current-password" className="h-11 bg-card/80 pr-9 pl-9" {...describedBy("password", errors.password?.message)} {...register("password")} />
             <button type="button" onClick={() => setShow((v) => !v)} className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground" aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}>
               {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
@@ -65,7 +65,7 @@ export function LoginForm() {
             <Checkbox id="remember" checked={remember} onCheckedChange={(v) => setValue("remember", v === true)} />
             <Label htmlFor="remember" className="text-sm font-normal">Recordarme</Label>
           </div>
-          <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">¿Olvidaste tu contraseña?</Link>
+          <Link href="/forgot-password" className="text-sm font-medium text-highlight hover:underline">¿Olvidaste tu contraseña?</Link>
         </div>
         <Button type="submit" size="lg" className="h-11 w-full" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="animate-spin" /> : null}
@@ -73,7 +73,7 @@ export function LoginForm() {
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        ¿Aún no tienes cuenta? <Link href="/register" className="font-medium text-primary hover:underline">Registra tu tienda</Link>
+        ¿Aún no tienes cuenta? <Link href="/register" className="font-medium text-highlight hover:underline">Registra tu tienda</Link>
       </p>
       <DemoNotice className="mt-6">Credenciales de demostración precargadas. No se valida contra ningún servidor.</DemoNotice>
     </div>

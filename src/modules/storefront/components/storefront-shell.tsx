@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { BrandMark } from "@/components/shared/brand"
 import { EmptyState } from "@/components/shared/empty-state"
+import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { useCart } from "@/stores/cart-store"
 import { useStorefront } from "./use-storefront"
 import { cn } from "@/lib/utils"
@@ -43,20 +44,21 @@ export function StorefrontShell({ slug, children }: { slug: string; children: Re
   const whatsapp = `https://wa.me/57${store.whatsapp.replace(/\D/g, "")}`
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#fbfaf7] text-neutral-900" style={{ "--brand": store.brandColor } as React.CSSProperties}>
+    <div className="storefront flex min-h-dvh flex-col bg-background text-foreground" style={{ "--brand": store.brandColor } as React.CSSProperties}>
       <div className="bg-[var(--brand)] px-4 py-1.5 text-center text-xs text-white">
         Envíos en {store.city} y área metropolitana · Coordina tu pago por WhatsApp
       </div>
-      <header className="sticky top-0 z-30 border-b border-black/5 bg-[#fbfaf7]/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-foreground/5 bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMenuOpen(true)} aria-label="Abrir menú"><Menu /></Button>
           <Link href={base} className="font-display text-xl font-semibold tracking-tight sm:text-2xl">{store.name}</Link>
           <nav aria-label="Tienda" className="ml-8 hidden items-center gap-6 md:flex">
             {nav.slice(0, 2).map((item) => (
-              <Link key={item.href} href={item.href} className={cn("text-sm text-neutral-600 hover:text-neutral-900", pathname === item.href && "font-medium text-neutral-900")}>{item.label}</Link>
+              <Link key={item.href} href={item.href} className={cn("text-sm text-foreground/75 hover:text-foreground", pathname === item.href && "font-medium text-foreground")}>{item.label}</Link>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1">
+            <ThemeToggle />
             <Button variant="ghost" size="icon" asChild><Link href={`${base}/account`} aria-label="Mi cuenta"><User /></Link></Button>
             <Button variant="ghost" size="icon" className="relative" asChild>
               <Link href={`${base}/cart`} aria-label={`Carrito (${count} artículos)`}>
@@ -68,26 +70,26 @@ export function StorefrontShell({ slug, children }: { slug: string; children: Re
         </div>
       </header>
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" className="w-72 bg-[#fbfaf7]">
+        <SheetContent side="left" className="w-72 bg-background">
           <SheetTitle className="px-4 pt-4 font-display text-xl">{store.name}</SheetTitle>
           <SheetDescription className="sr-only">Menú de la tienda</SheetDescription>
           <nav className="flex flex-col px-2">
             {nav.map((item) => (
-              <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="rounded-md px-2 py-2.5 text-base hover:bg-black/5">{item.label}</Link>
+              <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="rounded-md px-2 py-2.5 text-base hover:bg-foreground/5">{item.label}</Link>
             ))}
-            <Link href={`${base}/account`} onClick={() => setMenuOpen(false)} className="rounded-md px-2 py-2.5 text-base hover:bg-black/5">Mi cuenta</Link>
+            <Link href={`${base}/account`} onClick={() => setMenuOpen(false)} className="rounded-md px-2 py-2.5 text-base hover:bg-foreground/5">Mi cuenta</Link>
           </nav>
         </SheetContent>
       </Sheet>
       <main className="flex-1">{children}</main>
-      <footer className="mt-16 border-t border-black/5 bg-white">
+      <footer className="mt-16 border-t border-foreground/5 bg-card">
         <div className="mx-auto grid grid-cols-1 max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
           <div>
             <p className="font-display text-lg font-semibold">{store.name}</p>
-            <p className="mt-2 text-sm text-neutral-600">{store.tagline}</p>
+            <p className="mt-2 text-sm text-foreground/75">{store.tagline}</p>
           </div>
-          <div className="text-sm text-neutral-600">
-            <p className="font-medium text-neutral-900">Visítanos</p>
+          <div className="text-sm text-foreground/75">
+            <p className="font-medium text-foreground">Visítanos</p>
             <p className="mt-2">{store.address}</p>
             <p>{store.city} · {store.phone}</p>
           </div>
@@ -99,7 +101,7 @@ export function StorefrontShell({ slug, children }: { slug: string; children: Re
             </div>
           </div>
         </div>
-        <div className="border-t border-black/5 py-4 text-center text-xs text-neutral-500">
+        <div className="border-t border-foreground/5 py-4 text-center text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><BrandMark className="size-4 rounded" /> Tienda creada con ShopNow · Prototipo, sin pagos reales</span>
         </div>
       </footer>

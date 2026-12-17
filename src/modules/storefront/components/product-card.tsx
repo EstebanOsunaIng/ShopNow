@@ -54,7 +54,7 @@ export function ProductCard({ product, variants, availability, slug, badge }: Pr
 
   return (
     <div className="group/card relative">
-      <div className="relative overflow-hidden rounded-xl bg-white ring-1 ring-black/5">
+      <div className="relative overflow-hidden rounded-xl bg-card ring-1 ring-foreground/5">
         <Link href={href} className="block focus-visible:outline-none" aria-label={product.name}>
           <GarmentArt glyph={product.glyph} tone={front.tone} label={product.name} className="aspect-[4/5] w-full rounded-none transition duration-500 group-hover/card:scale-[1.04]" />
           <GarmentArt
@@ -66,7 +66,7 @@ export function ProductCard({ product, variants, availability, slug, badge }: Pr
         </Link>
 
         {label ? (
-          <span className={cn("pointer-events-none absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium", soldOut ? "bg-white/90 text-neutral-700" : "bg-[var(--brand)] text-white")}>{label}</span>
+          <span className={cn("pointer-events-none absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium", soldOut ? "bg-card/90 text-foreground/75" : "bg-[var(--brand)] text-white")}>{label}</span>
         ) : null}
 
         {!soldOut ? (
@@ -76,19 +76,19 @@ export function ProductCard({ product, variants, availability, slug, badge }: Pr
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? "Cerrar agregado rápido" : `Agregar rápido ${product.name}`}
-              className="absolute right-2.5 bottom-2.5 z-10 flex size-9 items-center justify-center rounded-full bg-white/95 shadow-sm ring-1 ring-black/10 md:hidden"
+              className="absolute right-2.5 bottom-2.5 z-10 flex size-9 items-center justify-center rounded-full bg-card/95 shadow-sm ring-1 ring-foreground/10 md:hidden"
             >
               {open ? <X className="size-4" /> : <Plus className="size-4" />}
             </button>
             <div
               className={cn(
-                "absolute inset-x-2 bottom-2 rounded-lg bg-white/95 p-2.5 shadow-lg ring-1 ring-black/5 backdrop-blur transition duration-300",
+                "absolute inset-x-2 bottom-2 rounded-lg bg-card/95 p-2.5 shadow-lg ring-1 ring-foreground/5 backdrop-blur transition duration-300",
                 open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
                 "md:group-focus-within/card:pointer-events-auto md:group-focus-within/card:translate-y-0 md:group-focus-within/card:opacity-100 md:group-hover/card:pointer-events-auto md:group-hover/card:translate-y-0 md:group-hover/card:opacity-100",
                 open && "pr-12 md:pr-2.5",
               )}
             >
-              <p className="truncate text-[11px] font-medium text-neutral-500"><span className="hidden md:inline">Agregar rápido · </span>{color}</p>
+              <p className="truncate text-[11px] font-medium text-muted-foreground"><span className="hidden md:inline">Agregar rápido · </span>{color}</p>
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {sizes.map((v) => {
                   const stock = left(v)
@@ -99,7 +99,7 @@ export function ProductCard({ product, variants, availability, slug, badge }: Pr
                       disabled={stock <= 0}
                       onClick={() => quickAdd(v)}
                       title={stock <= 0 ? "Sin unidades" : stock <= 2 ? `Últimas ${stock}` : undefined}
-                      className="h-7 min-w-8 rounded-md border border-black/10 bg-white px-2 text-xs font-medium transition hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white disabled:cursor-not-allowed disabled:text-neutral-300 disabled:line-through disabled:hover:border-black/10 disabled:hover:bg-white"
+                      className="h-7 min-w-8 rounded-md border border-foreground/10 bg-card px-2 text-xs font-medium transition hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white disabled:cursor-not-allowed disabled:text-muted-foreground/60 disabled:line-through disabled:hover:border-foreground/10 disabled:hover:bg-card"
                     >
                       {v.size === "Única" ? "Agregar" : v.size}
                     </button>
@@ -113,7 +113,7 @@ export function ProductCard({ product, variants, availability, slug, badge }: Pr
 
       <div className="mt-3 space-y-1">
         <Link href={href} className="block text-sm leading-snug font-medium hover:underline">{product.name}</Link>
-        <p className="tabular text-sm text-neutral-700">{formatMoney(product.price)}</p>
+        <p className="tabular text-sm text-foreground/75">{formatMoney(product.price)}</p>
         {colors.length > 0 ? (
           <div className="flex gap-1.5 pt-0.5" role="radiogroup" aria-label="Color">
             {colors.map(([name, hex]) => (
@@ -125,7 +125,7 @@ export function ProductCard({ product, variants, availability, slug, badge }: Pr
                 aria-label={name}
                 title={name}
                 onClick={() => setColor(name)}
-                className={cn("size-4 rounded-full ring-1 ring-black/15 ring-offset-2 ring-offset-[#fbfaf7] transition", color === name && "ring-2 ring-neutral-900")}
+                className={cn("size-4 rounded-full ring-1 ring-foreground/15 ring-offset-2 ring-offset-background transition", color === name && "ring-2 ring-foreground")}
                 style={{ backgroundColor: hex }}
               />
             ))}

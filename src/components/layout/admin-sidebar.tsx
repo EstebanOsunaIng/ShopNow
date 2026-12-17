@@ -57,7 +57,7 @@ export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
                         active && "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
                       )}
                     >
-                      <item.icon className={cn("size-4 shrink-0", active ? "text-primary" : "text-muted-foreground")} aria-hidden />
+                      <item.icon className={cn("size-4 shrink-0", active ? "text-highlight" : "text-muted-foreground")} aria-hidden />
                       {item.label}
                     </Link>
                     {active && item.children ? (

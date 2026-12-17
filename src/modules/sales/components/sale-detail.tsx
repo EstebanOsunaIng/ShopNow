@@ -121,13 +121,13 @@ export function SaleDetail({ id }: { id: string }) {
               { label: "Método", value: PAYMENT_METHOD[sale.paymentMethod].label },
               { label: "Vendedor", value: seller?.name },
               { label: "Descuento autorizado por", value: sale.discountAuthorizedBy ? userById.get(sale.discountAuthorizedBy)?.name : "Sin descuento" },
-              ...(sale.orderId ? [{ label: "Pedido de origen", value: <Link href={`/orders/${sale.orderId}`} className="text-primary hover:underline">Ver pedido</Link> }] : []),
+              ...(sale.orderId ? [{ label: "Pedido de origen", value: <Link href={`/orders/${sale.orderId}`} className="text-highlight hover:underline">Ver pedido</Link> }] : []),
             ]} />
           </Section>
           <Section title="Cliente">
             {customer ? (
               <DetailList items={[
-                { label: "Nombre", value: <Link href={`/customers/${customer.id}`} className="text-primary hover:underline">{customer.name}</Link> },
+                { label: "Nombre", value: <Link href={`/customers/${customer.id}`} className="text-highlight hover:underline">{customer.name}</Link> },
                 { label: "Teléfono", value: customer.phone },
                 { label: "Correo", value: customer.email },
               ]} />

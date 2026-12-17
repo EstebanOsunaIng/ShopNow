@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowRight, LayoutDashboard, ShieldCheck, ShoppingBag } from "lucide-react"
 import { BrandLogo } from "@/components/shared/brand"
 import { DemoNotice } from "@/components/shared/demo-notice"
+import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { DEMO_STORE_SLUG } from "@/mocks/ids"
 
 const AREAS = [
@@ -33,10 +34,13 @@ export default function Home() {
     <div className="min-h-dvh bg-background">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-6">
         <BrandLogo />
-        <span className="text-sm text-muted-foreground">Prototipo v0.1</span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground">Prototipo v0.1</span>
+          <ThemeToggle />
+        </div>
       </header>
       <main className="mx-auto max-w-5xl px-6 pt-10 pb-20">
-        <p className="text-sm font-medium text-primary">Fase 0 · Prototipo navegable</p>
+        <p className="text-sm font-medium text-highlight">Fase 0 · Prototipo navegable</p>
         <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           Gestión comercial y tienda virtual para boutiques y tiendas de ropa.
         </h1>
@@ -47,10 +51,10 @@ export default function Home() {
         <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
           {AREAS.map((area) => (
             <Link key={area.href} href={area.href} className="group flex flex-col rounded-lg border bg-card p-5 shadow-xs transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-              <area.icon className="size-5 text-primary" aria-hidden />
+              <area.icon className="size-5 text-highlight" aria-hidden />
               <h2 className="mt-4 font-medium">{area.title}</h2>
               <p className="mt-1 flex-1 text-sm text-muted-foreground">{area.description}</p>
-              <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-primary">
+              <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-highlight">
                 {area.cta}
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </span>

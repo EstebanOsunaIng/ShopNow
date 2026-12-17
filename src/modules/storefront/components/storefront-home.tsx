@@ -19,8 +19,8 @@ export function StorefrontHome({ slug }: { slug: string }) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-24 text-center">
         <h1 className="font-display text-4xl font-semibold">{store.name}</h1>
-        <p className="mt-3 text-neutral-600">{store.description}</p>
-        <p className="mt-8 rounded-md border border-dashed border-black/10 p-6 text-sm text-neutral-500">Esta tienda aún no publica productos en su catálogo. En el prototipo solo Casa Olivo tiene catálogo de ejemplo.</p>
+        <p className="mt-3 text-foreground/75">{store.description}</p>
+        <p className="mt-8 rounded-md border border-dashed border-foreground/10 p-6 text-sm text-muted-foreground">Esta tienda aún no publica productos en su catálogo. En el prototipo solo Casa Olivo tiene catálogo de ejemplo.</p>
       </section>
     )
   }
@@ -55,16 +55,16 @@ export function StorefrontHome({ slug }: { slug: string }) {
       </section>
 
       <section className="mx-auto mt-14 max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-6 rounded-lg bg-white p-6 ring-1 ring-black/5 sm:grid-cols-3 sm:p-8">
+        <div className="grid grid-cols-1 gap-6 rounded-lg bg-card p-6 ring-1 ring-foreground/5 sm:grid-cols-3 sm:p-8">
           {[
             { icon: ShoppingBag, title: "1. Elige tus prendas", text: "Selecciona talla, color y cantidad. Puedes revisar la disponibilidad en cada producto." },
             { icon: MessageCircle, title: "2. Envía tu pedido", text: "Déjanos tus datos. Confirmamos disponibilidad y forma de pago por WhatsApp." },
             { icon: Truck, title: "3. Recibe o recoge", text: `Enviamos a domicilio en ${store.city} o recoges en la tienda.` },
           ].map((step) => (
             <div key={step.title}>
-              <step.icon className="size-5 text-[var(--brand)]" aria-hidden />
+              <step.icon className="size-5 text-[var(--brand-ink)]" aria-hidden />
               <p className="mt-3 font-medium">{step.title}</p>
-              <p className="mt-1 text-sm text-neutral-600">{step.text}</p>
+              <p className="mt-1 text-sm text-foreground/75">{step.text}</p>
             </div>
           ))}
         </div>

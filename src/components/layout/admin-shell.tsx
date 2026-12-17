@@ -6,6 +6,7 @@ import { Menu, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { DemoBadge } from "@/components/shared/demo-notice"
+import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { AdminNav, AdminSidebar } from "./admin-sidebar"
 import { GlobalSearch } from "./global-search"
 import { Notifications } from "./notifications"
@@ -41,6 +42,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <Plus /> Nueva venta
             </Link>
           </Button>
+          <ThemeToggle />
           <Notifications />
           <UserMenu />
         </header>

@@ -27,6 +27,7 @@ Siguiente fase prevista: **Fase 1 · Análisis y diseño del backend** (modelo d
 | Configuración | Completa | `/settings`, `/settings/users`, `/settings/roles`, `/settings/preferences` |
 | Tienda virtual | Completa | `/shop/[slug]`, `/shop/[slug]/catalog`, `/shop/[slug]/product/[id]`, `/shop/[slug]/cart`, `/shop/[slug]/account` |
 | Superadmin | Completa | `/superadmin`, `/superadmin/stores`, `/superadmin/stores/[id]`, `/superadmin/subscriptions` |
+| Tema claro/oscuro | Completa | Selector en todas las áreas, paleta "Arena y tinta" |
 
 ## Verificaciones ejecutadas
 

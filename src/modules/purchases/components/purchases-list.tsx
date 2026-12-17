@@ -35,7 +35,7 @@ export function PurchasesList() {
   const pendingUnits = open.reduce((a, p) => a + p.items.reduce((x, i) => x + i.quantity - i.received, 0), 0)
 
   const columns: Column<Purchase>[] = [
-    { id: "number", header: "Orden", sortValue: (p) => p.number, cell: (p) => <Link href={`/purchases/${p.id}`} className="font-medium text-primary hover:underline">{p.number}</Link> },
+    { id: "number", header: "Orden", sortValue: (p) => p.number, cell: (p) => <Link href={`/purchases/${p.id}`} className="font-medium text-highlight hover:underline">{p.number}</Link> },
     { id: "supplier", header: "Proveedor", sortValue: (p) => supplierById.get(p.supplierId)?.name ?? "", cell: (p) => supplierById.get(p.supplierId)?.name },
     { id: "created", header: "Creada", hideOnMobile: true, sortValue: (p) => p.createdAt, cell: (p) => <span className="text-muted-foreground">{formatDate(p.createdAt)}</span> },
     { id: "expected", header: "Llegada estimada", hideOnMobile: true, sortValue: (p) => p.expectedAt, cell: (p) => <span className="text-muted-foreground">{formatDate(p.expectedAt)}</span> },

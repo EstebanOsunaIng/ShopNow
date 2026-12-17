@@ -14,7 +14,7 @@ export function ReferenceLink({ reference }: { reference: NonNullable<InventoryM
             ? "/sales/returns"
             : null
   return href ? (
-    <Link href={href} className="text-primary hover:underline">{reference.label}</Link>
+    <Link href={href} className="text-highlight hover:underline">{reference.label}</Link>
   ) : (
     <span className="text-muted-foreground">{reference.label}</span>
   )

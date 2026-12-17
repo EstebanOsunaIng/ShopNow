@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { BrandMark } from "@/components/shared/brand"
 import { DemoBadge } from "@/components/shared/demo-notice"
+import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { cn } from "@/lib/utils"
 
 const NAV = [
@@ -84,8 +85,9 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
           </Button>
           <p className="flex-1 truncate text-sm text-muted-foreground">Administración de la plataforma</p>
           <DemoBadge className="hidden sm:inline-flex" />
+          <ThemeToggle />
           <div className="flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-full bg-platform text-xs font-semibold text-white" aria-hidden>SP</span>
+            <span className="flex size-8 items-center justify-center rounded-full bg-platform text-xs ring-1 ring-white/10 font-semibold text-white" aria-hidden>SP</span>
             <div className="hidden leading-tight sm:block">
               <p className="text-sm font-medium">Soporte ShopNow</p>
               <p className="text-xs text-muted-foreground">Superadmin</p>
