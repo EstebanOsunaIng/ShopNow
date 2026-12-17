@@ -60,6 +60,6 @@ export const services: Services = {
     updateUser: async (id, changes) => void (await run((db) => admin.updateUser(db, id, changes))),
   },
   platform: {
-    setStoreStatus: async (id, status) => void (await run((db) => admin.setStoreStatus(db, id, status))),
+    setStoreStatus: async (id, status, reason) => void (await run((db) => admin.setStoreStatus(db, id, status, reason))),
   },
 }

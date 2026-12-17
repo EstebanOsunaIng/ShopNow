@@ -58,7 +58,7 @@ export interface SettingsService {
 }
 
 export interface PlatformService {
-  setStoreStatus(storeId: string, status: StoreStatus): Promise<void>
+  setStoreStatus(storeId: string, status: StoreStatus, reason: string): Promise<void>
 }
 
 export interface Services {

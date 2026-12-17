@@ -75,6 +75,16 @@ export interface Subscription extends TenantScoped {
 /* Users and roles                                                     */
 /* ------------------------------------------------------------------ */
 
+/** Platform-level audit trail for SUPERADMIN actions (never store-private data). */
+export interface PlatformAuditEvent {
+  id: ID
+  storeId: StoreId
+  date: ISODate
+  actor: string
+  action: "store_suspended" | "store_activated" | "support_access_requested"
+  reason: string
+}
+
 export type RoleId = "OWNER" | "ADMIN" | "SELLER"
 export type PlatformRole = "SUPERADMIN"
 

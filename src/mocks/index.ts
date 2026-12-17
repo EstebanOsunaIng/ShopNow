@@ -3,7 +3,7 @@ import { daysAgo } from "@/lib/demo-clock"
 import { buildActivity } from "./activity"
 import { categories, products, variants } from "./catalog"
 import { customers, suppliers, users } from "./people"
-import { plans, platformStores, subscriptions } from "./platform"
+import { plans, platformAudit, platformStores, subscriptions } from "./platform"
 import { cashSessions, movements, orders, purchases, returns, sales } from "./transactions"
 import { DEMO_STORE_ID } from "./ids"
 
@@ -44,5 +44,6 @@ export function createDemoDatabase(): DemoDatabase {
     orders,
     cashSessions,
     activity: buildActivity(),
+    platformAudit,
   })
 }

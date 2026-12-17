@@ -1,4 +1,4 @@
-import type { Plan, Store, Subscription } from "@/types/domain"
+import type { Plan, PlatformAuditEvent, Store, Subscription } from "@/types/domain"
 import { daysAgo } from "@/lib/demo-clock"
 import { DEMO_STORE_ID } from "./ids"
 
@@ -168,4 +168,11 @@ export const subscriptions: Subscription[] = [
       { date: daysAgo(40), description: "Tienda suspendida por falta de pago" },
     ],
   },
+]
+
+export const PLATFORM_ACTOR = "Equipo de soporte ShopNow"
+
+export const platformAudit: PlatformAuditEvent[] = [
+  { id: "aud_01", storeId: "store_tejidos_sur", date: daysAgo(38, 10, 15), actor: PLATFORM_ACTOR, action: "store_suspended", reason: "Suscripción cancelada tras 3 intentos de cobro fallidos." },
+  { id: "aud_02", storeId: "store_kora_kids", date: daysAgo(2, 9, 40), actor: PLATFORM_ACTOR, action: "support_access_requested", reason: "La propietaria pidió ayuda para configurar variantes por talla infantil." },
 ]

@@ -6,6 +6,7 @@ import type {
   InventoryMovement,
   Order,
   Plan,
+  PlatformAuditEvent,
   Product,
   Purchase,
   Sale,
@@ -39,4 +40,5 @@ export interface DemoDatabase {
   orders: Order[]
   cashSessions: CashSession[]
   activity: ActivityEvent[]
+  platformAudit: PlatformAuditEvent[]
 }

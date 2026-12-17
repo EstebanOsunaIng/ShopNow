@@ -1,9 +1,10 @@
-import type { Customer, RoleId, Store, StoreStatus, StoreUser, Supplier } from "@/types/domain"
+import type { Customer, PlatformAuditEvent, RoleId, Store, StoreStatus, StoreUser, Supplier } from "@/types/domain"
 import type { DemoDatabase } from "@/services/demo-database"
 import type { MutationResult } from "./commerce"
 import { demoId, nowIso } from "@/lib/demo-clock"
 import { DomainError } from "@/lib/errors"
 import { initials } from "@/lib/format"
+import { PLATFORM_ACTOR } from "@/mocks/platform"
 
 export type CustomerInput = Pick<Customer, "name" | "email" | "phone" | "city" | "document" | "notes"> & { preferredSize?: string }
 
@@ -59,7 +60,24 @@ export function updateStoreProfile(db: DemoDatabase, storeId: string, input: Sto
   return { patch: { stores: db.stores.map((s) => (s.id === storeId ? { ...s, ...input } : s)) }, result: null }
 }
 
-export function setStoreStatus(db: DemoDatabase, storeId: string, status: StoreStatus): MutationResult<null> {
-  if (!db.stores.some((s) => s.id === storeId)) throw new DomainError("La tienda no existe.")
-  return { patch: { stores: db.stores.map((s) => (s.id === storeId ? { ...s, status } : s)) }, result: null }
+export function setStoreStatus(db: DemoDatabase, storeId: string, status: StoreStatus, reason: string): MutationResult<null> {
+  const store = db.stores.find((s) => s.id === storeId)
+  if (!store) throw new DomainError("La tienda no existe.")
+  if (store.status === status) throw new DomainError("La tienda ya tiene ese estado.")
+  if (status === "suspended" && reason.trim().length < 5) throw new DomainError("Indica el motivo de la suspensión.")
+  const event: PlatformAuditEvent = {
+    id: demoId("aud"),
+    storeId,
+    date: nowIso(),
+    actor: PLATFORM_ACTOR,
+    action: status === "suspended" ? "store_suspended" : "store_activated",
+    reason: reason.trim() || "Reactivación sin observaciones.",
+  }
+  return {
+    patch: {
+      stores: db.stores.map((s) => (s.id === storeId ? { ...s, status } : s)),
+      platformAudit: [event, ...db.platformAudit],
+    },
+    result: null,
+  }
 }
