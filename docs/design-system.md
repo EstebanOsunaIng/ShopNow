@@ -16,6 +16,8 @@ Cada tienda define `brandColor`. El layout lo expone como `--brand` y la tienda 
 
 El inicio usa `HeroWall`: titular con serifa sobre un muro 3D cóncavo de productos (inspirado en "Work Wall Hero" de 21st.dev, recreado sin código de terceros). Gira solo, se puede arrastrar o deslizar con inercia, se pausa al pasar el cursor o con foco, responde a las flechas del teclado y queda quieto con `prefers-reduced-motion`.
 
+Las tarjetas de producto (`ProductCard`, inspiradas en "Product Reveal Card" de 21st.dev) muestran una segunda imagen al pasar el cursor y un panel de agregado rápido con las tallas disponibles del color elegido. En pantallas táctiles el panel se abre con el botón +. Las tallas sin unidades aparecen tachadas.
+
 ## Gráficas
 
 Paleta categórica en orden fijo (`--chart-1` a `--chart-5`): `#257de0`, `#f47230`, `#00b894`, `#f2a600`, `#ee7fac`. Reglas:
