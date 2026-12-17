@@ -5,9 +5,11 @@ import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { GarmentArt } from "@/components/shared/garment-art"
 import { ORDER_STATUS } from "@/config/labels"
 import { formatDateTime, formatMoney } from "@/lib/format"
 import { supabaseAnon } from "@/lib/supabase/client"
+import { productImageUrl } from "@/lib/supabase/config"
 import type { OrderStatus } from "@/types/domain"
 
 interface Tracked {
@@ -15,7 +17,7 @@ interface Tracked {
   status: OrderStatus
   created_at: string
   total: number
-  items: { product_name: string; variant_label: string; quantity: number; unit_price: number }[] | null
+  items: { product_name: string; variant_label: string; quantity: number; unit_price: number; image_path?: string | null }[] | null
   history: { status: OrderStatus; date: string }[] | null
 }
 
@@ -67,12 +69,25 @@ export function OrderTracking({ slug }: { slug: string }) {
             <p className="text-sm font-medium">{ORDER_STATUS[order.status].label}</p>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">{ORDER_STATUS[order.status].description}</p>
-          <ul className="mt-3 space-y-1 text-sm">
+          <ul className="mt-3 space-y-3 text-sm">
             {(order.items ?? []).map((i, idx) => (
-              <li key={idx} className="flex justify-between"><span>{i.quantity} × {i.product_name} <span className="text-muted-foreground">({i.variant_label})</span></span><span className="tabular">{formatMoney(i.unit_price * i.quantity)}</span></li>
+              <li key={idx} className="flex items-center gap-3">
+                <GarmentArt
+                  glyph="shirt"
+                  tone="#d8d4cb"
+                  label={i.product_name}
+                  src={i.image_path ? productImageUrl(i.image_path) : undefined}
+                  className="size-16 shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium leading-snug">{i.product_name}</p>
+                  <p className="text-xs text-muted-foreground">{i.variant_label} · {i.quantity} {i.quantity === 1 ? "unidad" : "unidades"}</p>
+                </div>
+                <span className="tabular shrink-0">{formatMoney(i.unit_price * i.quantity)}</span>
+              </li>
             ))}
           </ul>
-          <p className="mt-2 flex justify-between border-t pt-2 font-semibold"><span>Total</span><span className="tabular">{formatMoney(Number(order.total))}</span></p>
+          <p className="mt-3 flex justify-between border-t pt-2 font-semibold"><span>Total</span><span className="tabular">{formatMoney(Number(order.total))}</span></p>
           <ol className="mt-4 space-y-1 text-xs text-muted-foreground">
             {(order.history ?? []).map((h, idx) => <li key={idx}>{formatDateTime(h.date)} · {ORDER_STATUS[h.status].label}</li>)}
           </ol>
