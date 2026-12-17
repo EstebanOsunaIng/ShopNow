@@ -1,0 +1,375 @@
+"use client"
+
+import { useMemo, useRef, useState } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useFieldArray, useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { ImagePlus, Loader2, Plus, Trash2, Wand2 } from "lucide-react"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Field, describedBy } from "@/components/shared/field"
+import { Section } from "@/components/shared/section"
+import { PageHeader } from "@/components/shared/page-header"
+import { GarmentArt } from "@/components/shared/garment-art"
+import { DemoNotice } from "@/components/shared/demo-notice"
+import { useCollection } from "@/stores/demo-store"
+import { useAction } from "@/hooks/use-action"
+import { services } from "@/services"
+import { COLORS } from "@/mocks/catalog"
+import { buildBarcode } from "@/mocks/catalog"
+import { SIZE_ORDER, marginOf } from "../domain/variants"
+import { formatMoney, formatPercent } from "@/lib/format"
+import type { Product, Variant } from "@/types/domain"
+import { cn } from "@/lib/utils"
+
+const variantSchema = z.object({
+  id: z.string().optional(),
+  size: z.string().min(1),
+  color: z.string().min(1, "Color requerido"),
+  colorHex: z.string(),
+  sku: z.string().min(3, "SKU requerido"),
+  barcode: z.string().regex(/^\d{8,14}$/, "8 a 14 dígitos"),
+  minStock: z.number({ error: "Número" }).int().min(0, "No negativo"),
+  initialStock: z.number({ error: "Número" }).int().min(0, "No negativo"),
+})
+
+const schema = z
+  .object({
+    name: z.string().min(3, "El nombre debe tener al menos 3 caracteres."),
+    description: z.string().max(500, "Máximo 500 caracteres."),
+    categoryId: z.string().min(1, "Selecciona una categoría."),
+    sku: z.string().regex(/^[A-Z0-9-]{4,20}$/, "Usa de 4 a 20 caracteres: mayúsculas, números y guiones."),
+    cost: z.number({ error: "Ingresa un valor." }).int().min(0, "No puede ser negativo."),
+    price: z.number({ error: "Ingresa un valor." }).int().min(1000, "El precio mínimo es $ 1.000."),
+    status: z.enum(["active", "inactive"]),
+    featured: z.boolean(),
+    variants: z.array(variantSchema).min(1, "Agrega al menos una variante."),
+  })
+  .refine((v) => v.price > v.cost, { message: "El precio de venta debe ser mayor que el costo.", path: ["price"] })
+
+type Values = z.infer<typeof schema>
+
+const SIZE_GROUPS = [
+  { label: "Ropa", sizes: ["XS", "S", "M", "L", "XL"] },
+  { label: "Pantalón", sizes: ["6", "8", "10", "12", "14"] },
+  { label: "Accesorio", sizes: ["Única"] },
+]
+
+function colorCode(color: string) {
+  return color.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").slice(0, 3).toUpperCase()
+}
+
+interface ProductFormProps {
+  product?: Product
+  variants?: Variant[]
+}
+
+export function ProductForm({ product, variants: existingVariants = [] }: ProductFormProps) {
+  const router = useRouter()
+  const categories = useCollection("categories")
+  const allVariants = useCollection("variants")
+  const { run, pending } = useAction()
+  const isEdit = Boolean(product)
+
+  const { register, handleSubmit, control, watch, setValue, getValues, formState: { errors } } = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: product
+      ? {
+          name: product.name,
+          description: product.description,
+          categoryId: product.categoryId,
+          sku: product.sku,
+          cost: product.cost,
+          price: product.price,
+          status: product.status,
+          featured: product.featured,
+          variants: existingVariants.map((v) => ({ id: v.id, size: v.size, color: v.color, colorHex: v.colorHex, sku: v.sku, barcode: v.barcode, minStock: v.minStock, initialStock: 0 })),
+        }
+      : { name: "", description: "", categoryId: "", sku: "", cost: 0, price: 0, status: "active", featured: false, variants: [] },
+  })
+  const { fields, append, remove, replace } = useFieldArray({ control, name: "variants", keyName: "key" })
+
+  const [sizes, setSizes] = useState<string[]>(() => [...new Set(existingVariants.map((v) => v.size))])
+  const [colors, setColors] = useState<string[]>(() => [...new Set(existingVariants.map((v) => v.color))])
+  const [gallery, setGallery] = useState<string[]>([])
+  const fileRef = useRef<HTMLInputElement>(null)
+  const price = watch("price")
+  const cost = watch("cost")
+  const sku = watch("sku")
+  const watchedVariants = watch("variants")
+  const margin = marginOf(Number(price) || 0, Number(cost) || 0)
+  const glyph = product?.glyph ?? "shirt"
+  const nextSerial = useMemo(() => allVariants.length + 500, [allVariants.length])
+
+  function toggle(list: string[], value: string, set: (v: string[]) => void) {
+    set(list.includes(value) ? list.filter((x) => x !== value) : [...list, value])
+  }
+
+  function generate() {
+    if (sizes.length === 0 || colors.length === 0) {
+      toast.error("Selecciona al menos una talla y un color.")
+      return
+    }
+    const base = getValues("sku") || "SKU"
+    const current = getValues("variants")
+    const orderedSizes = [...sizes].sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b))
+    let serial = nextSerial
+    const next = colors.flatMap((color) =>
+      orderedSizes.map((size) => {
+        const prev = current.find((v) => v.size === size && v.color === color)
+        if (prev) return prev
+        serial += 1
+        return {
+          size,
+          color,
+          colorHex: COLORS[color as keyof typeof COLORS] ?? "#cccccc",
+          sku: `${base}-${colorCode(color)}-${size === "Única" ? "U" : size}`,
+          barcode: buildBarcode(serial),
+          minStock: size === "Única" ? 2 : 3,
+          initialStock: 0,
+        }
+      }),
+    )
+    const dropped = current.filter((v) => !next.includes(v))
+    replace(next)
+    toast.success(`${next.length} variantes generadas`, { description: dropped.length ? `${dropped.length} combinaciones retiradas.` : undefined })
+  }
+
+  async function onSubmit(values: Values) {
+    const saved = await run(
+      () =>
+        services.products.save(
+          {
+            ...values,
+            variants: values.variants.map((v) => ({ ...v, initialStock: v.id ? undefined : v.initialStock })),
+          },
+          product?.id ?? null,
+        ),
+      isEdit ? "Producto actualizado" : "Producto creado",
+    )
+    if (saved) router.push(`/products/${saved.id}`)
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit, () => toast.error("Revisa los campos marcados."))} noValidate>
+      <PageHeader
+        title={isEdit ? `Editar ${product?.name}` : "Nuevo producto"}
+        description={isEdit ? "Los cambios de precio no alteran ventas históricas: cada venta guarda su propio precio." : "Crea el producto con sus variantes por talla y color."}
+        back={isEdit ? { href: `/products/${product?.id}`, label: "Volver al producto" } : { href: "/products", label: "Productos" }}
+        actions={
+          <>
+            <Button variant="outline" asChild><Link href={isEdit ? `/products/${product?.id}` : "/products"}>Cancelar</Link></Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? <Loader2 className="animate-spin" /> : null}
+              {isEdit ? "Guardar cambios" : "Crear producto"}
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="space-y-4">
+          <Section title="Información general">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Nombre" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2">
+                <Input {...describedBy("name", errors.name?.message)} {...register("name")} placeholder="Ej. Blusa Lino Aurora" />
+              </Field>
+              <Field label="Descripción" htmlFor="description" error={errors.description?.message} hint="Se muestra en la tienda virtual." className="sm:col-span-2">
+                <Textarea rows={4} {...describedBy("description", errors.description?.message)} {...register("description")} />
+              </Field>
+              <Field label="Categoría" htmlFor="categoryId" error={errors.categoryId?.message} required>
+                <Select value={watch("categoryId")} onValueChange={(v) => setValue("categoryId", v, { shouldValidate: true })}>
+                  <SelectTrigger id="categoryId" className="w-full" aria-invalid={errors.categoryId ? true : undefined}><SelectValue placeholder="Selecciona" /></SelectTrigger>
+                  <SelectContent>
+                    {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field label="SKU base" htmlFor="sku" error={errors.sku?.message} hint="Las variantes heredan este prefijo." required>
+                <Input className="font-mono uppercase" {...describedBy("sku", errors.sku?.message)} {...register("sku", { setValueAs: (v: string) => v.toUpperCase().trim() })} placeholder="CO-BLU-010" />
+              </Field>
+            </div>
+          </Section>
+
+          <Section title="Precios" description="Valores en pesos colombianos, IVA incluido en el precio de venta.">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Precio de compra (costo)" htmlFor="cost" error={errors.cost?.message} required>
+                <Input type="number" inputMode="numeric" min={0} step={100} {...describedBy("cost", errors.cost?.message)} {...register("cost", { valueAsNumber: true })} />
+              </Field>
+              <Field label="Precio de venta" htmlFor="price" error={errors.price?.message} required>
+                <Input type="number" inputMode="numeric" min={0} step={100} {...describedBy("price", errors.price?.message)} {...register("price", { valueAsNumber: true })} />
+              </Field>
+              <div className="rounded-md bg-muted/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Margen bruto por unidad</p>
+                <p className={cn("tabular mt-0.5 text-lg font-semibold", margin < 0.3 && price > 0 && "text-warning")}>
+                  {price > 0 ? formatPercent(margin) : "—"}
+                </p>
+                <p className="tabular text-xs text-muted-foreground">{price > 0 ? formatMoney((Number(price) || 0) - (Number(cost) || 0)) : "Ingresa precios"}</p>
+              </div>
+            </div>
+          </Section>
+
+          <Section title="Variantes" description="Cada combinación de talla y color tiene su propio SKU, código de barras y existencias.">
+            <div className="space-y-4">
+              <div className="grid gap-4 lg:grid-cols-2">
+                <fieldset>
+                  <legend className="mb-2 text-[13px] font-medium">Tallas</legend>
+                  <div className="space-y-2">
+                    {SIZE_GROUPS.map((group) => (
+                      <div key={group.label} className="flex flex-wrap items-center gap-1.5">
+                        <span className="w-20 text-xs text-muted-foreground">{group.label}</span>
+                        {group.sizes.map((s) => (
+                          <button key={s} type="button" aria-pressed={sizes.includes(s)} onClick={() => toggle(sizes, s, setSizes)} className={cn("h-7 min-w-9 rounded-md border px-2 text-xs transition-colors hover:bg-muted", sizes.includes(s) && "border-primary bg-accent text-accent-foreground")}>
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend className="mb-2 text-[13px] font-medium">Colores</legend>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.entries(COLORS).map(([name, hex]) => (
+                      <button key={name} type="button" aria-pressed={colors.includes(name)} onClick={() => toggle(colors, name, setColors)} className={cn("inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs transition-colors hover:bg-muted", colors.includes(name) && "border-primary bg-accent text-accent-foreground")}>
+                        <span className="size-3 rounded-full ring-1 ring-black/10" style={{ backgroundColor: hex }} aria-hidden />
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" variant="secondary" onClick={generate}><Wand2 /> Generar combinaciones</Button>
+                <span className="text-xs text-muted-foreground">{sizes.length} tallas × {colors.length} colores = {sizes.length * colors.length} variantes</span>
+              </div>
+
+              {errors.variants?.message || errors.variants?.root?.message ? (
+                <p role="alert" className="text-xs text-danger">{errors.variants?.message ?? errors.variants?.root?.message}</p>
+              ) : null}
+
+              {fields.length > 0 ? (
+                <div className="overflow-x-auto rounded-md border">
+                  <table className="w-full min-w-[720px] text-sm">
+                    <thead className="bg-muted/40 text-left text-xs text-muted-foreground uppercase">
+                      <tr>
+                        <th className="px-3 py-2 font-medium">Variante</th>
+                        <th className="px-3 py-2 font-medium">SKU</th>
+                        <th className="px-3 py-2 font-medium">Código de barras</th>
+                        <th className="px-3 py-2 font-medium">Mínimo</th>
+                        <th className="px-3 py-2 font-medium">Stock inicial</th>
+                        <th className="px-3 py-2"><span className="sr-only">Quitar</span></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {fields.map((field, index) => {
+                        const err = errors.variants?.[index]
+                        const existing = existingVariants.find((v) => v.id === watchedVariants[index]?.id)
+                        return (
+                          <tr key={field.key}>
+                            <td className="px-3 py-2">
+                              <span className="flex items-center gap-2 whitespace-nowrap">
+                                <span className="size-3 rounded-full ring-1 ring-black/10" style={{ backgroundColor: field.colorHex }} aria-hidden />
+                                {field.color} · {field.size}
+                              </span>
+                            </td>
+                            <td className="px-3 py-2"><Input aria-label={`SKU ${field.color} ${field.size}`} aria-invalid={err?.sku ? true : undefined} className="h-8 font-mono text-xs" {...register(`variants.${index}.sku`)} /></td>
+                            <td className="px-3 py-2"><Input aria-label={`Código de barras ${field.color} ${field.size}`} aria-invalid={err?.barcode ? true : undefined} className="h-8 font-mono text-xs" {...register(`variants.${index}.barcode`)} />{err?.barcode ? <span className="text-[11px] text-danger">{err.barcode.message}</span> : null}</td>
+                            <td className="px-3 py-2"><Input type="number" min={0} aria-label="Stock mínimo" className="h-8 w-20" {...register(`variants.${index}.minStock`, { valueAsNumber: true })} /></td>
+                            <td className="px-3 py-2">
+                              {existing ? (
+                                <span className="text-xs text-muted-foreground">{existing.stock} u. actuales</span>
+                              ) : (
+                                <Input type="number" min={0} aria-label="Stock inicial" aria-invalid={err?.initialStock ? true : undefined} className="h-8 w-20" {...register(`variants.${index}.initialStock`, { valueAsNumber: true })} />
+                              )}
+                            </td>
+                            <td className="px-3 py-2 text-right">
+                              <Button type="button" variant="ghost" size="icon-sm" onClick={() => remove(index)} aria-label={`Quitar ${field.color} ${field.size}`} disabled={Boolean(existing && existing.stock > 0)} title={existing && existing.stock > 0 ? "Tiene existencias: ajusta el inventario primero" : undefined}>
+                                <Trash2 />
+                              </Button>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+                  Selecciona tallas y colores y pulsa <span className="font-medium text-foreground">Generar combinaciones</span>.
+                  <div className="mt-3">
+                    <Button type="button" size="sm" variant="outline" onClick={() => append({ size: "Única", color: "Negro", colorHex: COLORS.Negro, sku: `${sku || "SKU"}-NEG-U`, barcode: buildBarcode(nextSerial), minStock: 2, initialStock: 0 })}>
+                      <Plus /> Agregar variante única
+                    </Button>
+                  </div>
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">El stock inicial se registra como un movimiento de entrada para mantener la trazabilidad. Para modificar existencias de variantes ya creadas usa Inventario.</p>
+            </div>
+          </Section>
+        </div>
+
+        <div className="space-y-4">
+          <Section title="Estado">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <Label htmlFor="status">Activo</Label>
+                  <p className="text-xs text-muted-foreground">Visible en POS y tienda virtual.</p>
+                </div>
+                <Switch id="status" checked={watch("status") === "active"} onCheckedChange={(v) => setValue("status", v ? "active" : "inactive")} />
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <Label htmlFor="featured">Destacado</Label>
+                  <p className="text-xs text-muted-foreground">Aparece en el inicio de la tienda.</p>
+                </div>
+                <Switch id="featured" checked={watch("featured")} onCheckedChange={(v) => setValue("featured", v)} />
+              </div>
+            </div>
+          </Section>
+          <Section title="Galería" description="Imágenes simuladas por color.">
+            <div className="grid grid-cols-3 gap-2">
+              {[...new Map(watchedVariants.map((v) => [v.color, v.colorHex])).entries()].map(([name, hex]) => (
+                <GarmentArt key={name} glyph={glyph} tone={hex} label={name} />
+              ))}
+              {gallery.map((name) => (
+                <div key={name} className="flex aspect-square items-center justify-center rounded-md border bg-muted p-1 text-center text-[10px] break-all text-muted-foreground">{name}</div>
+              ))}
+              <button type="button" onClick={() => fileRef.current?.click()} className="flex aspect-square flex-col items-center justify-center gap-1 rounded-md border border-dashed text-xs text-muted-foreground hover:bg-muted">
+                <ImagePlus className="size-4" aria-hidden />
+                Agregar
+              </button>
+            </div>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="sr-only"
+              aria-label="Seleccionar imagen"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (!file) return
+                if (file.size > 5 * 1024 * 1024) {
+                  toast.error("La imagen supera 5 MB.")
+                } else {
+                  setGallery((g) => [...g, file.name])
+                  toast.success("Imagen agregada a la vista previa", { description: "Simulado: no se sube a ningún servidor." })
+                }
+                e.target.value = ""
+              }}
+            />
+            <DemoNotice className="mt-3">En el backend las imágenes irán a Supabase Storage con validación de tipo, tamaño y ruta por tienda.</DemoNotice>
+          </Section>
+        </div>
+      </div>
+    </form>
+  )
+}

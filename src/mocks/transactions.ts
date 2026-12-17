@@ -10,7 +10,7 @@ import type {
   SaleItem,
   SaleReturn,
 } from "@/types/domain"
-import { daysAgo } from "@/lib/demo-clock"
+import { DEMO_NOW, daysAgo } from "@/lib/demo-clock"
 import { createRandom } from "@/lib/random"
 import { computeTotals, roundCop } from "@/modules/sales/domain/totals"
 import { variantLabel } from "@/modules/products/domain/variants"
@@ -173,15 +173,18 @@ export const orders: Order[] = ORDER_SEEDS.map((seed, index) => {
   const shipping = seed.delivery === "delivery" ? SHIPPING_FEE : 0
   const totals = computeTotals(items, shipping)
   const customer = customers.find((c) => c.id === seed.customerId)!
-  const reached = seed.status === "cancelled" ? ["pending", "confirmed"] as OrderStatus[] : FLOW.slice(0, FLOW.indexOf(seed.status) + 1).filter((s) => !(seed.delivery === "pickup" && s === "shipped"))
+  const reached = seed.status === "cancelled" ? ["pending"] as OrderStatus[] : FLOW.slice(0, FLOW.indexOf(seed.status) + 1).filter((s) => !(seed.delivery === "pickup" && s === "shipped"))
+  // Spread status changes between the order date and the demo clock (never in the future)
+  const start = new Date(daysAgo(seed.day, seed.hour, 5)).getTime()
+  const end = Math.min(new Date(DEMO_NOW).getTime() - 45 * 60_000, start + Math.max(seed.day, 0.2) * 0.8 * 86_400_000)
   const history = reached.map((status, step) => ({
     status,
-    date: daysAgo(Math.max(seed.day - step, 0), Math.min(seed.hour + step * 2, 21) % 24, 10 + step * 7),
+    date: new Date(reached.length === 1 ? start : start + ((end - start) * step) / (reached.length - 1)).toISOString(),
     note: step === 0 ? "Pedido recibido desde la tienda virtual" : "",
     userId: step === 0 ? undefined : "usr_admin",
   }))
   if (seed.status === "cancelled") {
-    history.push({ status: "cancelled", date: daysAgo(seed.day - 2, 12), note: seed.notes ?? "", userId: "usr_owner" })
+    history.push({ status: "cancelled", date: daysAgo(seed.day - 1, 12), note: seed.notes ?? "", userId: "usr_owner" })
   }
   return {
     id: `ord_${String(index + 1).padStart(3, "0")}`,
