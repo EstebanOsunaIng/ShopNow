@@ -18,6 +18,8 @@ import type { IntakePlan, IntakeResult } from "@/modules/inventory/domain/garmen
 export interface ProductService {
   save(input: ProductInput, productId: string | null): Promise<Product>
   setStatus(productId: string, status: Product["status"]): Promise<void>
+  /** Adds photos (prepared and uploaded in order) and removes photos by image id. */
+  updatePhotos(productId: string, changes: { add: Blob[]; remove: string[] }): Promise<void>
 }
 
 export interface CategoryService {

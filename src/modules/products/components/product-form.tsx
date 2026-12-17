@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { useFieldArray, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { ImagePlus, Loader2, Plus, Trash2, Wand2 } from "lucide-react"
+import { ImagePlus, Loader2, Plus, Trash2, Wand2, X } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -28,6 +28,7 @@ import { SIZE_ORDER, marginOf } from "../domain/variants"
 import { formatMoney, formatPercent } from "@/lib/format"
 import type { Product, Variant } from "@/types/domain"
 import { cn } from "@/lib/utils"
+import { PHOTO_ACCEPT, previewUrl, releasePreviews } from "@/lib/images"
 
 const variantSchema = z.object({
   id: z.string().optional(),
@@ -112,7 +113,10 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
 
   const [sizes, setSizes] = useState<string[]>(() => [...new Set(existingVariants.map((v) => v.size))])
   const [colors, setColors] = useState<string[]>(() => [...new Set(existingVariants.map((v) => v.color))])
-  const [gallery, setGallery] = useState<string[]>([])
+  /** Photos chosen in this edit (uploaded when saving) and saved photos marked for removal. */
+  const [newPhotos, setNewPhotos] = useState<File[]>([])
+  const [removedPhotos, setRemovedPhotos] = useState<string[]>([])
+  const savedPhotos = (product?.images ?? []).filter((img) => img.url && !removedPhotos.includes(img.id))
   const fileRef = useRef<HTMLInputElement>(null)
   const [newCategory, setNewCategory] = useState<string | null>(null)
   const categoryAction = useAction()
@@ -194,16 +198,27 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
 
   async function onSubmit(values: Values) {
     const saved = await run(
-      () =>
-        services.products.save(
+      async () => {
+        const result = await services.products.save(
           {
             ...values,
             variants: values.variants.map((v) => ({ ...v, initialStock: v.id ? undefined : v.initialStock })),
           },
           product?.id ?? null,
-        ),
+        )
+        if (newPhotos.length > 0 || removedPhotos.length > 0) {
+          await services.products.updatePhotos(result.id, { add: newPhotos, remove: removedPhotos })
+        }
+        return result
+      },
       isEdit ? "Producto actualizado" : "Producto creado",
     )
+    if (saved) {
+      // The page can stay mounted after navigating away (route state is preserved), so clear pending photo changes.
+      releasePreviews(newPhotos)
+      setNewPhotos([])
+      setRemovedPhotos([])
+    }
     if (saved) router.push(`/products/${saved.id}`)
   }
 
@@ -418,14 +433,27 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
               </div>
             </div>
           </Section>
-          <Section title="Galería" description="Imágenes simuladas por color.">
+          <Section title="Galería" description="La primera foto es la principal. Los cambios se guardan al guardar el producto.">
             <div className="grid grid-cols-3 gap-2">
-              {[...new Map(watchedVariants.map((v) => [v.color, v.colorHex])).entries()].map(([name, hex]) => (
-                <GarmentArt key={name} glyph={glyph} tone={hex} label={name} />
+              {savedPhotos.map((img, i) => (
+                <GalleryTile key={img.id} src={img.url!} label={i === 0 ? "Principal" : undefined} onRemove={() => setRemovedPhotos((r) => [...r, img.id])} />
               ))}
-              {gallery.map((name) => (
-                <div key={name} className="flex aspect-square items-center justify-center rounded-md border bg-muted p-1 text-center text-[10px] break-all text-muted-foreground">{name}</div>
+              {newPhotos.map((file, i) => (
+                <GalleryTile
+                  key={`${file.name}-${file.lastModified}-${i}`}
+                  src={previewUrl(file)}
+                  label={savedPhotos.length === 0 && i === 0 ? "Principal · nueva" : "Nueva"}
+                  onRemove={() => {
+                    releasePreviews([file])
+                    setNewPhotos((all) => all.filter((f) => f !== file))
+                  }}
+                />
               ))}
+              {savedPhotos.length === 0 && newPhotos.length === 0
+                ? [...new Map(watchedVariants.map((v) => [v.color, v.colorHex])).entries()].map(([name, hex]) => (
+                    <GarmentArt key={name} glyph={glyph} tone={hex} label={name} />
+                  ))
+                : null}
               <button type="button" onClick={() => fileRef.current?.click()} className="flex aspect-square flex-col items-center justify-center gap-1 rounded-md border border-dashed text-xs text-muted-foreground hover:bg-muted">
                 <ImagePlus className="size-4" aria-hidden />
                 Agregar
@@ -434,22 +462,22 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
             <input
               ref={fileRef}
               type="file"
-              accept="image/png,image/jpeg,image/webp"
+              accept={PHOTO_ACCEPT}
+              multiple
               className="sr-only"
-              aria-label="Seleccionar imagen"
+              aria-label="Seleccionar imágenes"
               onChange={(e) => {
-                const file = e.target.files?.[0]
-                if (!file) return
-                if (file.size > 5 * 1024 * 1024) {
-                  toast.error("La imagen supera 5 MB.")
-                } else {
-                  setGallery((g) => [...g, file.name])
-                  toast.success("Imagen agregada a la vista previa", { description: "Simulado: no se sube a ningún servidor." })
-                }
+                const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/"))
+                const tooBig = files.filter((f) => f.size > 25 * 1024 * 1024)
+                if (tooBig.length > 0) toast.error(`${tooBig.length === 1 ? "Una imagen supera" : `${tooBig.length} imágenes superan`} 25 MB y no se agregó.`)
+                setNewPhotos((all) => [...all, ...files.filter((f) => !tooBig.includes(f))])
                 e.target.value = ""
               }}
             />
-            <DemoNotice className="mt-3">En el backend las imágenes irán a Supabase Storage con validación de tipo, tamaño y ruta por tienda.</DemoNotice>
+            {newPhotos.length > 0 || removedPhotos.length > 0 ? (
+              <p className="mt-3 text-xs text-muted-foreground">Cambios sin guardar: {[newPhotos.length ? `${newPhotos.length} por subir` : "", removedPhotos.length ? `${removedPhotos.length} por quitar` : ""].filter(Boolean).join(" · ")}.</p>
+            ) : null}
+            <DemoNotice className="mt-3" />
           </Section>
         </div>
       </div>
@@ -472,5 +500,16 @@ function ColorSelect({ value, options, onChange, label }: { value: string; optio
         ))}
       </SelectContent>
     </Select>
+  )
+}
+
+function GalleryTile({ src, label, onRemove }: { src: string; label?: string; onRemove: () => void }) {
+  return (
+    <div className="group relative">
+      <GarmentArt glyph="shirt" tone="#d8cfc4" src={src} label={label} showLabel={Boolean(label)} />
+      <Button type="button" size="icon-sm" variant="secondary" onClick={onRemove} aria-label="Quitar foto" className="absolute top-1 right-1 size-6 opacity-90">
+        <X className="size-3.5" />
+      </Button>
+    </div>
   )
 }

@@ -31,6 +31,21 @@ const mockServices: Services = {
   products: {
     save: (input, id) => run((db) => commerce.saveProduct(db, input, id, userId())),
     setStatus: async (id, status) => void (await run((db) => commerce.setProductStatus(db, id, status))),
+    updatePhotos: async (id, changes) => {
+      const urls = changes.add.map((file) => URL.createObjectURL(file))
+      await run((db) => ({
+        patch: {
+          products: db.products.map((p) => {
+            if (p.id !== id) return p
+            const kept = p.images.filter((img) => !changes.remove.includes(img.id))
+            const photos = kept.filter((img) => img.url)
+            const added = urls.map((url) => ({ id: `img_${Math.random().toString(36).slice(2, 10)}`, tone: p.images[0]?.tone ?? "#d8cfc4", label: p.name, url }))
+            return { ...p, images: [...photos, ...added, ...kept.filter((img) => !img.url)] }
+          }),
+        },
+        result: null,
+      }))
+    },
   },
   categories: {
     create: (name) => run((db) => admin.createCategory(db, name)),

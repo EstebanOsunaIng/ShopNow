@@ -58,7 +58,7 @@ No hay pruebas unitarias ni e2e de la interfaz todavía.
 Con Supabase (Fase 2):
 - Invitar usuarios por correo aún no está disponible (necesita una función de servidor con la clave privada). La persona se registra y luego se le asigna el rol.
 - Tras cada operación se recargan todos los datos de la tienda; suficiente para tiendas pequeñas, se optimizará con recargas parciales.
-- Fotos de productos: se suben desde Ingreso de prendas (una foto por prenda). Editar o cambiar la foto desde el formulario de producto aún no está disponible.
+- Fotos de productos: se suben desde Ingreso de prendas o desde la galería del formulario de producto (agregar varias y quitar). Aún no se asocian a un color ni se pueden reordenar.
 - El correo de confirmación de Supabase gratuito tiene un límite bajo de envíos por hora; para producción se necesita un SMTP propio.
 - `place_order` es público: falta captcha/límite de intentos antes de producción.
 

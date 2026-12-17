@@ -86,11 +86,11 @@ async function saveProductRpc(store: string, input: ProductInput, productId: str
 }
 
 /** Uploads a prepared photo to Storage and links it as the product's main image. */
-async function attachPhoto(store: string, productId: string, name: string, photo: Blob): Promise<void> {
+async function attachPhoto(store: string, productId: string, name: string, photo: Blob, sortOrder = 0): Promise<void> {
   const path = `${store}/${productId}/${crypto.randomUUID()}.${photoExtension(photo)}`
   const upload = await supabase().storage.from(PRODUCT_IMAGES_BUCKET).upload(path, photo, { contentType: photo.type, cacheControl: "31536000", upsert: false })
   if (upload.error) throw new DomainError("No se pudo subir la foto. Revisa tu conexión e intenta de nuevo.")
-  const linked = await supabase().from("product_images").insert({ store_id: store, product_id: productId, storage_path: path, alt: name, sort_order: 0 })
+  const linked = await supabase().from("product_images").insert({ store_id: store, product_id: productId, storage_path: path, alt: name, sort_order: sortOrder })
   if (linked.error) {
     await supabase().storage.from(PRODUCT_IMAGES_BUCKET).remove([path])
     ok(linked)
@@ -146,6 +146,24 @@ export const supabaseServices: Services = {
     async setStatus(productId, status) {
       ok(await supabase().from("products").update({ status }).eq("id", productId).eq("store_id", storeId()))
       await refresh()
+    },
+    async updatePhotos(productId, changes) {
+      const store = storeId()
+      const product = find(state().db.products, productId, "El producto no existe.")
+      try {
+        const removed = product.images.filter((img) => changes.remove.includes(img.id) && img.storagePath)
+        if (removed.length > 0) {
+          ok(await supabase().from("product_images").delete().in("id", removed.map((img) => img.id)).eq("store_id", store))
+          // The row is what the app shows; a leftover file is harmless, so a failed file delete is not an error.
+          await supabase().storage.from(PRODUCT_IMAGES_BUCKET).remove(removed.map((img) => img.storagePath!))
+        }
+        let order = product.images.filter((img) => img.url && !changes.remove.includes(img.id)).length
+        for (const file of changes.add) {
+          await attachPhoto(store, productId, product.name, await preparePhoto(file), order++)
+        }
+      } finally {
+        await refresh()
+      }
     },
   },
 

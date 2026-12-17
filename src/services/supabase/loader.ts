@@ -141,7 +141,7 @@ function toProduct(p: ProductRow, variants: VariantRow[], photos: ImageRow[] = [
   const tone = colors[0]?.[1] ?? "#d8cfc4"
   const photoImages = [...photos]
     .sort((a, b) => a.sort_order - b.sort_order)
-    .map((img) => ({ id: img.id, tone, label: img.alt || p.name, url: productImageUrl(img.storage_path) }))
+    .map((img) => ({ id: img.id, tone, label: img.alt || p.name, url: productImageUrl(img.storage_path), storagePath: img.storage_path }))
   return {
     id: p.id,
     storeId: p.store_id,
