@@ -22,6 +22,8 @@ begin
       and not exists (
         select 1 from pg_index i
         where i.indrelid = c.conrelid
+          -- un índice parcial solo cuenta si su condición es "columna IS NOT NULL"
+          and (i.indpred is null or pg_get_expr(i.indpred, i.indrelid) ilike '%is not null%')
           and (i.indkey::int2[])[0:cardinality(c.conkey) - 1] @> c.conkey
           and (i.indkey::int2[])[0:cardinality(c.conkey) - 1] <@ c.conkey
       )
@@ -29,11 +31,25 @@ begin
       and not exists (
         select 1 from pg_index i
         where i.indrelid = c.conrelid and cardinality(c.conkey) = 2
+          and (i.indpred is null or pg_get_expr(i.indpred, i.indrelid) ilike '%is not null%')
           and (i.indkey::int2[])[0] = c.conkey[2]
       )
   loop
     v_missing := v_missing || format(E'\n  %s.%s (%s)', r.tbl, r.conname, r.cols);
   end loop;
   if v_missing <> '' then raise exception 'FALLO: llaves foráneas sin índice:%', v_missing; end if;
+
+  -- Una sola política permisiva por rol y acción (evita evaluar políticas de más)
+  for r in
+    select tablename, cmd_role from (
+      select p.tablename, rl.rolname || '/' || c.cmd as cmd_role
+      from pg_policies p, unnest(p.roles) rl(rolname),
+           unnest(case when p.cmd = 'ALL' then array['SELECT','INSERT','UPDATE','DELETE'] else array[p.cmd] end) c(cmd)
+      where p.schemaname = 'public' and p.permissive = 'PERMISSIVE'
+    ) x group by 1, 2 having count(*) > 1
+  loop
+    v_missing := v_missing || format(E'\n  %s (%s)', r.tablename, r.cmd_role);
+  end loop;
+  if v_missing <> '' then raise exception 'FALLO: varias políticas permisivas para la misma acción:%', v_missing; end if;
 end $$;
 \echo '  ✓ 03_indices_y_rls: RLS activo en todas las tablas y llaves foráneas indexadas'

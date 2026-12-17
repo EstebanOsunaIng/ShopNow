@@ -1,6 +1,6 @@
 # Diseño de la base de datos (Supabase / PostgreSQL)
 
-Estado: **propuesta lista para revisión**. Las migraciones están escritas y probadas en un PostgreSQL local desechable. **No se han aplicado en ningún proyecto de Supabase.**
+Estado: **aplicado en el proyecto de pruebas `shopnow-staging`** (Supabase, región São Paulo, plan gratuito, ref `vnftjfhtlhldpamwublm`) el 2026-12-17. Producción aún no existe. La app todavía usa datos simulados: falta conectar el adaptador (Fase 2).
 
 ## 1. Diagnóstico del repositorio
 
@@ -60,7 +60,7 @@ erDiagram
   stores ||--o{ audit_logs : ""
 ```
 
-36 tablas en 9 migraciones (`supabase/migrations/`):
+36 tablas en 11 migraciones (`supabase/migrations/`):
 
 | Migración | Contenido |
 | --- | --- |
@@ -73,6 +73,8 @@ erDiagram
 | 0700 RLS y permisos | políticas y privilegios de todas las tablas y funciones |
 | 0800 Storage | bucket de imágenes con rutas por tienda |
 | 0900 planes | Básico, Crecimiento y Profesional (precios del prototipo) |
+| 1000 ajustes | correcciones del asesor de Supabase: `search_path` fijo, una política por acción, índices completos en llaves foráneas |
+| 1100 tarea programada | `pg_cron` libera reservas vencidas cada 5 minutos |
 
 ### Cómo está "bien relacionada"
 
@@ -140,7 +142,7 @@ Los permisos viven en la tabla `role_permissions` (19 permisos), así que ajusta
 | Ambiente | Base de datos | App |
 | --- | --- | --- |
 | Local / CI | PostgreSQL desechable (`npm run db:test`) | `next dev` |
-| Preview | proyecto Supabase "shopnow-staging" | Preview de Vercel por rama |
+| Preview | proyecto Supabase `shopnow-staging` (creado, migraciones 0100–1100 aplicadas) | Preview de Vercel por rama |
 | Producción | proyecto Supabase "shopnow-prod" | `main` en Vercel |
 
 - Las migraciones se aplican en orden y nunca se editan una vez aplicadas en producción: los cambios van en una migración nueva.
@@ -162,6 +164,12 @@ Ya implementado (`npm run db:test`, sin conexión a Supabase):
 - **Superadmin**: no lee datos comerciales, ve agregados, suspensión deja la tienda en solo lectura.
 - **Concurrencia**: dos ventas simultáneas de la última unidad.
 - **Estructura**: RLS en todas las tablas y llaves foráneas indexadas.
+
+En Supabase (`shopnow-staging`): las mismas definiciones que en local (huella idéntica de funciones, columnas, políticas, índices y privilegios) y la prueba de humo `supabase/tests/remoto/prueba-humo.sql` pasó (aislamiento, stock, ventas, tienda virtual y superadmin; los datos de prueba se revierten).
+
+Asesor de Supabase tras los ajustes:
+- Seguridad: quedan solo avisos esperados. Las RPC son `SECURITY DEFINER` ejecutables por usuarios (y tres por anónimos: `place_order`, `track_order`, `storefront_availability`) porque así está diseñado: cada una valida permiso y tienda por dentro. `store_counters` tiene RLS sin políticas a propósito (nadie la lee directo).
+- Rendimiento: el asesor marca las llaves compuestas `(store_id, x_id)` aunque `x_id` ya tiene índice propio (que es lo que usa PostgreSQL); y los índices "sin uso" son normales en una base vacía.
 
 Pendiente para fases siguientes: pruebas unitarias (Vitest) del adaptador Supabase y e2e (Playwright) de POS y pedido en línea contra staging.
 
@@ -193,8 +201,8 @@ Cada fase reemplaza una parte del adaptador mock y se publica en Preview antes d
 
 ## 10. Limitaciones conocidas
 
-- Las pruebas usan una simulación mínima de Supabase (roles y `auth.uid()`); la migración de Storage solo se ejecuta en Supabase real.
-- `pg_cron` para liberar reservas no se activa en la migración: se programa al crear el proyecto.
+- Las pruebas locales usan una simulación mínima de Supabase (roles y `auth.uid()`); Storage y `pg_cron` solo se configuran en Supabase real.
+- `place_order` es público: antes de abrir la tienda virtual hace falta un captcha o límite de solicitudes para evitar pedidos falsos que bloqueen stock.
 - Los límites por plan (usuarios, productos) aún no se hacen cumplir.
 - Invitar usuarios requiere una acción de servidor con `service_role` (Fase 2).
 - Pagos divididos (dos métodos en una venta) quedan para después: hoy un pago por venta.

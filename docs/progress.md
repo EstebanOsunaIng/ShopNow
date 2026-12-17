@@ -8,7 +8,7 @@
 - No se conecta ningún servicio de producción (Supabase, pasarelas, WhatsApp, DIAN, Vercel).
 - Cualquier cambio de fase requiere autorización explícita del propietario del proyecto.
 
-En curso: **Fase 1 · Análisis y diseño del backend**. El modelo de datos, las políticas RLS y las funciones están escritos en `supabase/migrations/` y probados en un PostgreSQL local (`npm run db:test`). **No se han aplicado en ningún proyecto de Supabase** y la app sigue usando datos simulados. Diseño y decisiones pendientes: `docs/backend/diseno-base-de-datos.md`.
+En curso: **Fase 1 · Análisis y diseño del backend**. El modelo de datos, las políticas RLS y las funciones están escritos en `supabase/migrations/` y probados en un PostgreSQL local (`npm run db:test`). Ya están aplicados en el proyecto de pruebas `shopnow-staging` de Supabase (2026-12-17); la app sigue usando datos simulados hasta conectar el adaptador. Diseño y decisiones pendientes: `docs/backend/diseno-base-de-datos.md`.
 
 ## Estado por área (2026-12-17)
 
@@ -38,7 +38,7 @@ En curso: **Fase 1 · Análisis y diseño del backend**. El modelo de datos, las
 - Revisión en navegador (Playwright) a 1440 px y 390 px: sin errores de consola y sin desborde horizontal en móvil en las 47 rutas revisadas.
 - Flujos probados de punta a punta en el navegador: venta en POS (descuenta stock, crea movimiento y movimiento de caja), pedido desde la tienda virtual (aparece como pendiente en `/orders`), suspensión de tienda desde superadmin (queda en el registro de auditoría).
 
-- `npm run db:test`: aplica las 9 migraciones en un PostgreSQL desechable y ejecuta las pruebas de aislamiento, permisos, inventario, ventas, pedidos, caja, compras, concurrencia e índices.
+- `npm run db:test`: aplica las migraciones en un PostgreSQL desechable y ejecuta las pruebas de aislamiento, permisos, inventario, ventas, pedidos, caja, compras, concurrencia e índices.
 
 No hay pruebas unitarias ni e2e de la interfaz todavía.
 
