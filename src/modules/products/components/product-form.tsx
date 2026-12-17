@@ -35,7 +35,8 @@ const variantSchema = z.object({
   color: z.string().min(1, "Color requerido"),
   colorHex: z.string(),
   sku: z.string().min(3, "SKU requerido"),
-  barcode: z.string().regex(/^\d{8,14}$/, "8 a 14 dígitos"),
+  // Optional: garments entered from "Ingreso de prendas" have no barcode yet.
+  barcode: z.string().regex(/^(\d{8,14})?$/, "8 a 14 dígitos"),
   minStock: z.number({ error: "Número" }).int().min(0, "No negativo"),
   initialStock: z.number({ error: "Número" }).int().min(0, "No negativo"),
 })
@@ -47,12 +48,18 @@ const schema = z
     categoryId: z.string().min(1, "Selecciona una categoría."),
     sku: z.string().regex(/^[A-Z0-9-]{4,20}$/, "Usa de 4 a 20 caracteres: mayúsculas, números y guiones."),
     cost: z.number({ error: "Ingresa un valor." }).int().min(0, "No puede ser negativo."),
-    price: z.number({ error: "Ingresa un valor." }).int().min(1000, "El precio mínimo es $ 1.000."),
+    price: z.number({ error: "Ingresa un valor." }).int().min(0, "No puede ser negativo."),
     status: z.enum(["active", "inactive"]),
     featured: z.boolean(),
     variants: z.array(variantSchema).min(1, "Agrega al menos una variante."),
   })
-  .refine((v) => v.price > v.cost, { message: "El precio de venta debe ser mayor que el costo.", path: ["price"] })
+  // An inactive product may still have no price (garments entered without one).
+  .refine((v) => (v.status === "inactive" && v.price === 0) || v.price >= 1000, { message: "El precio mínimo es $ 1.000.", path: ["price"] })
+  .refine((v) => v.price === 0 || v.price > v.cost, { message: "El precio de venta debe ser mayor que el costo.", path: ["price"] })
+  .refine((v) => new Set(v.variants.map((x) => `${x.color}|${x.size}`.toLowerCase())).size === v.variants.length, {
+    message: "Hay variantes repetidas (mismo color y talla). Cambia el color de una de ellas.",
+    path: ["variants"],
+  })
 
 type Values = z.infer<typeof schema>
 
@@ -121,6 +128,35 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
   const margin = marginOf(Number(price) || 0, Number(cost) || 0)
   const glyph = product?.glyph ?? "shirt"
   const nextSerial = useMemo(() => allVariants.length + 500, [allVariants.length])
+
+  /** Colour options: the palette plus any colour already used by this product (e.g. "Único"). */
+  const colorOptions = useMemo(() => {
+    const map = new Map<string, string>(Object.entries(COLORS))
+    for (const v of watchedVariants ?? []) if (v?.color && !map.has(v.color)) map.set(v.color, v.colorHex)
+    return [...map.entries()]
+  }, [watchedVariants])
+  const usedColors = useMemo(() => [...new Set((watchedVariants ?? []).map((v) => v?.color).filter(Boolean))], [watchedVariants])
+
+  /** Keeps the colour chips in sync with the colours the rows actually use. */
+  function syncColors() {
+    setColors([...new Set(getValues("variants").map((v) => v.color))])
+  }
+
+  function setRowColor(index: number, color: string) {
+    const hex = colorOptions.find(([name]) => name === color)?.[1] ?? "#cccccc"
+    setValue(`variants.${index}.color`, color, { shouldDirty: true })
+    setValue(`variants.${index}.colorHex`, hex, { shouldDirty: true })
+    syncColors()
+  }
+
+  /** Changes every row of one colour at once (e.g. all "Único" sizes become "Negro"). */
+  function replaceColor(from: string, to: string) {
+    if (from === to) return
+    getValues("variants").forEach((v, index) => {
+      if (v.color === from) setRowColor(index, to)
+    })
+    toast.success(`Color cambiado: ${from} → ${to}`, { description: "Se guarda al pulsar Guardar cambios. Las existencias no cambian." })
+  }
 
   function toggle(list: string[], value: string, set: (v: string[]) => void) {
     set(list.includes(value) ? list.filter((x) => x !== value) : [...list, value])
@@ -290,12 +326,24 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
                 <p role="alert" className="text-xs text-danger">{errors.variants?.message ?? errors.variants?.root?.message}</p>
               ) : null}
 
+              {fields.length > 0 && usedColors.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border bg-muted/30 px-3 py-2">
+                  <span className="text-xs font-medium">Cambiar color de todas las tallas</span>
+                  {usedColors.map((color) => (
+                    <div key={color} className="flex items-center gap-1.5 text-xs">
+                      <span className="whitespace-nowrap text-muted-foreground">{color} →</span>
+                      <ColorSelect value={color} options={colorOptions} onChange={(to) => replaceColor(color, to)} label={`Nuevo color para las variantes ${color}`} />
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
               {fields.length > 0 ? (
                 <div className="relative overflow-x-auto rounded-md border">
                   <table className="w-full min-w-[720px] text-sm">
                     <thead className="bg-muted/40 text-left text-xs text-muted-foreground uppercase">
                       <tr>
-                        <th className="px-3 py-2 font-medium">Variante</th>
+                        <th className="px-3 py-2 font-medium">Color · talla</th>
                         <th className="px-3 py-2 font-medium">SKU</th>
                         <th className="px-3 py-2 font-medium">Código de barras</th>
                         <th className="px-3 py-2 font-medium">Mínimo</th>
@@ -311,8 +359,8 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
                           <tr key={field.key}>
                             <td className="px-3 py-2">
                               <span className="flex items-center gap-2 whitespace-nowrap">
-                                <span className="size-3 rounded-full ring-1 ring-black/10" style={{ backgroundColor: field.colorHex }} aria-hidden />
-                                {field.color} · {field.size}
+                                <ColorSelect value={watchedVariants[index]?.color ?? field.color} options={colorOptions} onChange={(to) => setRowColor(index, to)} label={`Color de la talla ${field.size}`} />
+                                <span>· {field.size}</span>
                               </span>
                             </td>
                             <td className="px-3 py-2"><Input aria-label={`SKU ${field.color} ${field.size}`} aria-invalid={err?.sku ? true : undefined} className="h-8 font-mono text-xs" {...register(`variants.${index}.sku`)} /></td>
@@ -406,5 +454,23 @@ export function ProductForm({ product, variants: existingVariants = [] }: Produc
         </div>
       </div>
     </form>
+  )
+}
+
+function ColorSelect({ value, options, onChange, label }: { value: string; options: [string, string][]; onChange: (color: string) => void; label: string }) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger size="sm" aria-label={label} className="h-8 min-w-32 gap-2">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map(([name, hex]) => (
+          <SelectItem key={name} value={name}>
+            <span className="size-3 rounded-full ring-1 ring-black/10" style={{ backgroundColor: hex }} aria-hidden />
+            {name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }
