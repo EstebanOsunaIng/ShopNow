@@ -17,6 +17,7 @@ import { useCart, useCartStore } from "@/stores/cart-store"
 import { useAction } from "@/hooks/use-action"
 import { services } from "@/services"
 import { SHIPPING_FEE } from "@/services/mock/commerce"
+import { isBackendEnabled } from "@/lib/supabase/client"
 import { computeTotals } from "@/modules/sales/domain/totals"
 import { variantLabel } from "@/modules/products/domain/variants"
 import { PAYMENT_METHOD } from "@/config/labels"
@@ -70,7 +71,11 @@ export function StorefrontCart({ slug }: { slug: string }) {
           <Button asChild className="bg-[var(--brand)] text-white hover:bg-[var(--brand)]/90"><a href={wa} target="_blank" rel="noreferrer"><MessageCircle /> Escribir por WhatsApp</a></Button>
           <Button asChild variant="outline"><Link href={`/shop/${slug}/account`}>Ver mis pedidos</Link></Button>
         </div>
-        <p className="mt-6 text-xs text-muted-foreground">Simulado: el pedido aparece en el panel de la tienda como “Pendiente de confirmación”. No se realizó ningún cobro.</p>
+        <p className="mt-6 text-xs text-muted-foreground">
+          {isBackendEnabled
+            ? "Guarda tu número de pedido: con él y tu correo puedes consultar el estado en “Mi pedido”. No se realizó ningún cobro."
+            : "Simulado: el pedido aparece en el panel de la tienda como “Pendiente de confirmación”. No se realizó ningún cobro."}
+        </p>
       </div>
     )
   }
@@ -80,7 +85,8 @@ export function StorefrontCart({ slug }: { slug: string }) {
     const p = v && products.find((x) => x.id === v.productId)
     return v && p ? [{ ...l, variant: v, product: p, unitPrice: p.price, available: availability.get(v.id) ?? 0 }] : []
   })
-  const shipping = delivery === "delivery" ? SHIPPING_FEE : 0
+  const fee = store.shippingFee ?? SHIPPING_FEE
+  const shipping = delivery === "delivery" ? fee : 0
   const totals = computeTotals(lines, lines.length ? shipping : 0)
   const overStock = lines.filter((l) => l.quantity > l.available)
 
@@ -154,7 +160,7 @@ export function StorefrontCart({ slug }: { slug: string }) {
             <fieldset className="mt-5">
               <legend className="mb-2 text-sm font-medium">Entrega</legend>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {([["delivery", "Envío a domicilio", formatMoney(SHIPPING_FEE)], ["pickup", "Recoger en tienda", "Gratis"]] as const).map(([value, label, price]) => (
+                {([["delivery", "Envío a domicilio", formatMoney(fee)], ["pickup", "Recoger en tienda", "Gratis"]] as const).map(([value, label, price]) => (
                   <label key={value} className={cn("flex cursor-pointer items-center justify-between rounded-md border border-foreground/10 px-3 py-3 text-sm", delivery === value && "border-[var(--brand)] ring-1 ring-[var(--brand)]")}>
                     <span className="flex items-center gap-2"><input type="radio" value={value} className="accent-[var(--brand)]" checked={delivery === value} onChange={() => setValue("deliveryMethod", value, { shouldValidate: true })} />{label}</span>
                     <span className="text-muted-foreground">{price}</span>

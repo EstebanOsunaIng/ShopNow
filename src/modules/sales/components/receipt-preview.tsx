@@ -1,3 +1,4 @@
+import { isBackendEnabled } from "@/lib/supabase/config"
 import type { Sale, Store } from "@/types/domain"
 import { PAYMENT_METHOD } from "@/config/labels"
 import { formatDateTime, formatMoney } from "@/lib/format"
@@ -40,7 +41,7 @@ export function ReceiptPreview({ sale, store, customerName, sellerName }: { sale
         <p className="flex justify-between text-sm font-semibold"><span>TOTAL</span><span>{formatMoney(sale.total)}</span></p>
         <p className="flex justify-between"><span>Pago</span><span>{PAYMENT_METHOD[sale.paymentMethod].label}</span></p>
       </div>
-      <p className="mt-3 text-center text-[10px] text-neutral-500">Cambios dentro de los 30 días con este comprobante. Vista previa de demostración.</p>
+      <p className="mt-3 text-center text-[10px] text-neutral-500">Cambios dentro de los 30 días con este comprobante.{isBackendEnabled ? "" : " Vista previa de demostración."}</p>
     </div>
   )
 }

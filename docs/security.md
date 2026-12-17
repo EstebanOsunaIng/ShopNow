@@ -16,6 +16,8 @@
 
 ## Requisitos para la fase de backend
 
+Implementados en `supabase/migrations/` (pendientes de aplicar) y verificados con `npm run db:test`; ver `docs/backend/diseno-base-de-datos.md`.
+
 El filtrado por `storeId` que hace hoy el frontend **no es una medida de seguridad**. Antes de conectar datos reales:
 
 1. Aislar tenants en PostgreSQL con RLS en todas las tablas comerciales (`store_id = tenant del usuario autenticado`).

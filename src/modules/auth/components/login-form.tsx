@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -13,6 +13,9 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Field, describedBy } from "@/components/shared/field"
 import { DemoNotice } from "@/components/shared/demo-notice"
+import { isBackendEnabled, supabase } from "@/lib/supabase/client"
+import { authErrorMessage } from "./auth-errors"
+import { useDemoStore } from "@/stores/demo-store"
 
 const schema = z.object({
   email: z.email("Ingresa un correo válido."),
@@ -24,16 +27,36 @@ type Values = z.infer<typeof schema>
 
 export function LoginForm() {
   const router = useRouter()
+  const params = useSearchParams()
   const [show, setShow] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
   const { register, handleSubmit, setValue, control, formState: { errors, isSubmitting } } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "mariana@casaolivo.example", password: "demo-1234", remember: true },
+    defaultValues: isBackendEnabled
+      ? { email: "", password: "", remember: true }
+      : { email: "mariana@casaolivo.example", password: "demo-1234", remember: true },
   })
   const remember = useWatch({ control, name: "remember" })
 
-  async function onSubmit() {
-    await new Promise((r) => setTimeout(r, 600))
-    router.push("/select-store")
+  // Clear any store data left in memory by a previous session in this tab.
+  useEffect(() => {
+    if (isBackendEnabled) useDemoStore.getState().reset()
+  }, [])
+
+  async function onSubmit(values: Values) {
+    setFormError(null)
+    if (!isBackendEnabled) {
+      await new Promise((r) => setTimeout(r, 600))
+      router.push("/select-store")
+      return
+    }
+    const { error } = await supabase().auth.signInWithPassword({ email: values.email, password: values.password })
+    if (error) {
+      setFormError(authErrorMessage(error))
+      return
+    }
+    const next = params.get("next")
+    router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : "/select-store")
   }
 
   return (
@@ -67,6 +90,7 @@ export function LoginForm() {
           </div>
           <Link href="/forgot-password" className="text-sm font-medium text-highlight hover:underline">¿Olvidaste tu contraseña?</Link>
         </div>
+        {formError ? <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formError}</p> : null}
         <Button type="submit" size="lg" className="h-11 w-full" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="animate-spin" /> : null}
           {isSubmitting ? "Ingresando…" : <>Ingresar <ArrowRight /></>}
@@ -75,7 +99,7 @@ export function LoginForm() {
       <p className="mt-6 text-center text-sm text-muted-foreground">
         ¿Aún no tienes cuenta? <Link href="/register" className="font-medium text-highlight hover:underline">Registra tu tienda</Link>
       </p>
-      <DemoNotice className="mt-6">Credenciales de demostración precargadas. No se valida contra ningún servidor.</DemoNotice>
+      {isBackendEnabled ? null : <DemoNotice className="mt-6">Credenciales de demostración precargadas. No se valida contra ningún servidor.</DemoNotice>}
     </div>
   )
 }

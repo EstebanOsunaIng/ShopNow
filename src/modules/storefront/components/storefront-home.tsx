@@ -1,5 +1,6 @@
 "use client"
 
+import { isBackendEnabled } from "@/lib/supabase/config"
 import Link from "next/link"
 import { MessageCircle, ShoppingBag, Truck } from "lucide-react"
 import { GarmentArt } from "@/components/shared/garment-art"
@@ -20,7 +21,7 @@ export function StorefrontHome({ slug }: { slug: string }) {
       <section className="mx-auto max-w-3xl px-4 py-24 text-center">
         <h1 className="font-display text-4xl font-semibold">{store.name}</h1>
         <p className="mt-3 text-foreground/75">{store.description}</p>
-        <p className="mt-8 rounded-md border border-dashed border-foreground/10 p-6 text-sm text-muted-foreground">Esta tienda aún no publica productos en su catálogo. En el prototipo solo Casa Olivo tiene catálogo de ejemplo.</p>
+        <p className="mt-8 rounded-md border border-dashed border-foreground/10 p-6 text-sm text-muted-foreground">Esta tienda aún no publica productos en su catálogo.{isBackendEnabled ? " Vuelve pronto." : " En el prototipo solo Casa Olivo tiene catálogo de ejemplo."}</p>
       </section>
     )
   }

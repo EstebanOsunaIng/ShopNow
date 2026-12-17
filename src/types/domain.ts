@@ -41,6 +41,8 @@ export interface Store {
   createdAt: ISODate
   /** Accent used by the public storefront */
   brandColor: string
+  /** Home delivery fee (COP); the demo uses a fixed value */
+  shippingFee?: number
   /** Platform-level aggregates shown to superadmin (no private commercial detail) */
   metrics: {
     monthlyGMV: number

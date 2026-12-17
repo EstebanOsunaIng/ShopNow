@@ -1,5 +1,6 @@
 import { BrandLogo } from "@/components/shared/brand"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
+import { isBackendEnabled } from "@/lib/supabase/config"
 
 const HIGHLIGHTS = ["Inventario por talla y color", "Punto de venta y caja", "Pedidos en línea"]
 
@@ -36,7 +37,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         </div>
       </main>
 
-      <footer className="px-5 pb-5 text-center text-xs text-muted-foreground sm:px-10 sm:text-left">Prototipo · autenticación solo visual, sin cuentas reales.</footer>
+      <footer className="px-5 pb-5 text-center text-xs text-muted-foreground sm:px-10 sm:text-left">{isBackendEnabled ? "Tus datos se guardan de forma segura en la nube." : "Prototipo · autenticación solo visual, sin cuentas reales."}</footer>
     </div>
   )
 }

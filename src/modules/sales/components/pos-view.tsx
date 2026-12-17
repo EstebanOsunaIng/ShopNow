@@ -26,6 +26,7 @@ import { PosVariantDialog } from "./pos-variant-dialog"
 import { ReceiptPreview } from "./receipt-preview"
 import type { PaymentMethod, Product, Sale } from "@/types/domain"
 import { cn } from "@/lib/utils"
+import { isBackendEnabled } from "@/lib/supabase/config"
 
 interface CartLine { variantId: string; quantity: number }
 
@@ -231,7 +232,7 @@ export function PosView() {
           {pending ? <Loader2 className="animate-spin" /> : null}
           Cobrar {cart.length > 0 ? formatMoney(totals.total) : ""}
         </Button>
-        <p className="text-center text-[11px] text-muted-foreground">Venta de demostración: no procesa pagos reales.</p>
+        <p className="text-center text-[11px] text-muted-foreground">{isBackendEnabled ? "El pago se recibe en la tienda; aquí solo se registra." : "Venta de demostración: no procesa pagos reales."}</p>
       </div>
     </div>
   )
@@ -309,7 +310,7 @@ export function PosView() {
         <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Venta {completed?.number} registrada</DialogTitle>
-            <DialogDescription>Existencias descontadas y movimiento de caja registrado (simulado).</DialogDescription>
+            <DialogDescription>Existencias descontadas y movimiento de caja registrado{isBackendEnabled ? "." : " (simulado)."}</DialogDescription>
           </DialogHeader>
           {completed ? (
             <ReceiptPreview sale={completed} store={stores[0]} customerName={completed.customerId ? customerById.get(completed.customerId)?.name : undefined} sellerName={userById.get(completed.sellerId)?.name} />
