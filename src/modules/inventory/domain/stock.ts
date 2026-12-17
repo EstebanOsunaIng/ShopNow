@@ -16,7 +16,7 @@ export const STOCK_LEVEL_LABEL: Record<StockLevel, string> = {
 }
 
 /** Orders in these states hold a (temporary or committed) reservation. */
-export const RESERVING_STATUSES: OrderStatus[] = ["pending", "confirmed", "preparing", "ready"]
+export const RESERVING_STATUSES: OrderStatus[] = ["pending", "confirmed", "preparing", "ready", "shipped"]
 
 export function reservedByVariant(orders: Order[]): Map<string, number> {
   const map = new Map<string, number>()
