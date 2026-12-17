@@ -159,6 +159,16 @@ select pg_temp.expect_error(format('select public.place_order(%L, %L::jsonb, %L:
 select pg_temp.check((public.track_order('tienda-a', (select 'P-0001'), 'ANA@cliente.example') ->> 'status') = 'pending', 'seguimiento por número y correo');
 select pg_temp.check(public.track_order('tienda-a', 'P-0001', 'otro@cliente.example') is null, 'el seguimiento exige el correo correcto');
 reset role;
+-- La consulta del pedido trae la foto principal de cada prenda (o null si no tiene)
+select pg_temp.check((public.track_order('tienda-a', 'P-0001', 'ana@cliente.example') -> 'items' -> 0 ->> 'image_path') is null, 'sin fotos, la línea no trae imagen');
+insert into public.product_images (store_id, product_id, storage_path, sort_order)
+  select v.store_id, v.product_id, v.store_id::text || '/' || v.product_id::text || '/segunda.jpg', 1 from public.product_variants v where v.id = :'var_m';
+insert into public.product_images (store_id, product_id, storage_path, sort_order)
+  select v.store_id, v.product_id, v.store_id::text || '/' || v.product_id::text || '/principal.jpg', 0 from public.product_variants v where v.id = :'var_m';
+set role anon;
+select pg_temp.act_as(null);
+select pg_temp.check((public.track_order('tienda-a', 'P-0001', 'ana@cliente.example') -> 'items' -> 0 ->> 'image_path') like '%/principal.jpg', 'la consulta del pedido trae la foto principal');
+reset role;
 
 set role authenticated;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000c1');
