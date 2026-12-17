@@ -18,6 +18,10 @@ El inicio usa `HeroWall`: titular con serifa sobre un muro 3D cóncavo de produc
 
 Las tarjetas de producto (`ProductCard`, inspiradas en "Product Reveal Card" de 21st.dev) muestran una segunda imagen al pasar el cursor y un panel de agregado rápido con las tallas disponibles del color elegido. En pantallas táctiles el panel se abre con el botón +. Las tallas sin unidades aparecen tachadas.
 
+## Acceso
+
+Las pantallas de autenticación usan `AuthShell`: tarjeta translúcida sobre un fondo con degradados suaves en movimiento (inspirado en "Vesper Glass Auth" de 21st.dev). Las animaciones se detienen con `prefers-reduced-motion`.
+
 ## Gráficas
 
 Paleta categórica en orden fijo (`--chart-1` a `--chart-5`): `#257de0`, `#f47230`, `#00b894`, `#f2a600`, `#ee7fac`. Reglas:

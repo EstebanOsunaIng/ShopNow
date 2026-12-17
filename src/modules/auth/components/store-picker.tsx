@@ -17,7 +17,7 @@ export function StorePicker() {
   ]
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Elige una tienda</h1>
+      <h1 className="font-display text-3xl font-medium tracking-tight">Elige una tienda</h1>
       <p className="mt-1 text-sm text-muted-foreground">Tu cuenta tiene acceso a estas tiendas.</p>
       <ul className="mt-6 space-y-2">
         {memberships.map(({ store, role, enabled }) => (

@@ -50,7 +50,7 @@ export function RegisterForm() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Registra tu tienda</h1>
+      <h1 className="font-display text-3xl font-medium tracking-tight">Registra tu tienda</h1>
       <p className="mt-1 text-sm text-muted-foreground">14 días de prueba. Sin tarjeta de crédito.</p>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
         <Field label="Tu nombre" htmlFor="ownerName" error={errors.ownerName?.message} required>

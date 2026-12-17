@@ -28,7 +28,7 @@ export function ForgotPasswordForm() {
         <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-success-soft">
           <MailCheck className="size-5 text-success" aria-hidden />
         </div>
-        <h1 className="mt-4 text-xl font-semibold tracking-tight">Revisa tu correo</h1>
+        <h1 className="mt-4 font-display text-2xl font-medium tracking-tight">Revisa tu correo</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Si <span className="font-medium text-foreground">{sentTo}</span> está registrado, recibirás un enlace para restablecer tu contraseña.
         </p>
@@ -45,7 +45,7 @@ export function ForgotPasswordForm() {
       <Link href="/login" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden /> Volver
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Recupera tu contraseña</h1>
+      <h1 className="font-display text-3xl font-medium tracking-tight">Recupera tu contraseña</h1>
       <p className="mt-1 text-sm text-muted-foreground">Te enviaremos un enlace para crear una nueva.</p>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
         <Field label="Correo electrónico" htmlFor="email" error={errors.email?.message}>

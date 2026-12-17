@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Eye, EyeOff, Loader2 } from "lucide-react"
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -38,15 +38,23 @@ export function LoginForm() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Inicia sesión</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Accede al panel de tu tienda.</p>
+      <div className="text-center">
+        <h1 className="font-display text-4xl font-medium tracking-tight">
+          Bienvenido <em className="text-primary">de nuevo</em>
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">Ingresa al panel de tu tienda.</p>
+      </div>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
         <Field label="Correo electrónico" htmlFor="email" error={errors.email?.message}>
-          <Input type="email" autoComplete="email" {...describedBy("email", errors.email?.message)} {...register("email")} />
+          <div className="relative">
+            <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input type="email" autoComplete="email" className="h-11 bg-white/80 pl-9" {...describedBy("email", errors.email?.message)} {...register("email")} />
+          </div>
         </Field>
         <Field label="Contraseña" htmlFor="password" error={errors.password?.message}>
           <div className="relative">
-            <Input type={show ? "text" : "password"} autoComplete="current-password" className="pr-9" {...describedBy("password", errors.password?.message)} {...register("password")} />
+            <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input type={show ? "text" : "password"} autoComplete="current-password" className="h-11 bg-white/80 pr-9 pl-9" {...describedBy("password", errors.password?.message)} {...register("password")} />
             <button type="button" onClick={() => setShow((v) => !v)} className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground" aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}>
               {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
@@ -59,9 +67,9 @@ export function LoginForm() {
           </div>
           <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">¿Olvidaste tu contraseña?</Link>
         </div>
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
+        <Button type="submit" size="lg" className="h-11 w-full" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="animate-spin" /> : null}
-          {isSubmitting ? "Ingresando…" : "Ingresar"}
+          {isSubmitting ? "Ingresando…" : <>Ingresar <ArrowRight /></>}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
