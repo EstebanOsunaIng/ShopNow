@@ -1,0 +1,74 @@
+import type { Customer, Order, OrderStatus, Product, Purchase, RoleId, Sale, SaleReturn, StoreStatus, StoreUser, Supplier } from "@/types/domain"
+import type {
+  CreatePurchaseInput,
+  CreateReturnInput,
+  CreateSaleInput,
+  ManualMovementInput,
+  PlaceOrderInput,
+  ProductInput,
+} from "./mock/commerce"
+import type { CustomerInput, StoreProfileInput, SupplierInput } from "./mock/admin"
+
+/**
+ * Service contracts used by the UI. The mock adapter (services/index.ts)
+ * implements them against the in-memory dataset; a Supabase adapter will
+ * implement the same signatures (RPCs / queries under RLS) in the backend phase.
+ */
+export interface ProductService {
+  save(input: ProductInput, productId: string | null): Promise<Product>
+  setStatus(productId: string, status: Product["status"]): Promise<void>
+}
+
+export interface InventoryService {
+  registerMovement(input: ManualMovementInput): Promise<number>
+}
+
+export interface SalesService {
+  create(input: CreateSaleInput): Promise<Sale>
+  void(saleId: string, reason: string): Promise<Sale>
+  createReturn(input: Omit<CreateReturnInput, "userId">): Promise<SaleReturn>
+}
+
+export interface CashService {
+  open(amount: number): Promise<void>
+  addMovement(input: { type: "income" | "expense"; amount: number; concept: string }): Promise<void>
+  close(counted: number): Promise<void>
+}
+
+export interface OrderService {
+  transition(orderId: string, to: OrderStatus, note: string): Promise<Order>
+  place(input: PlaceOrderInput): Promise<Order>
+}
+
+export interface PurchaseService {
+  create(input: CreatePurchaseInput): Promise<Purchase>
+  receive(purchaseId: string, quantities: Record<string, number>, note: string): Promise<Purchase>
+  setStatus(purchaseId: string, status: "ordered" | "cancelled"): Promise<void>
+  saveSupplier(input: SupplierInput, id: string | null): Promise<Supplier>
+}
+
+export interface CustomerService {
+  save(input: CustomerInput, id: string | null): Promise<Customer>
+}
+
+export interface SettingsService {
+  updateStore(input: StoreProfileInput): Promise<void>
+  inviteUser(input: { name: string; email: string; role: RoleId }): Promise<StoreUser>
+  updateUser(id: string, changes: Partial<Pick<StoreUser, "role" | "status">>): Promise<void>
+}
+
+export interface PlatformService {
+  setStoreStatus(storeId: string, status: StoreStatus): Promise<void>
+}
+
+export interface Services {
+  products: ProductService
+  inventory: InventoryService
+  sales: SalesService
+  cash: CashService
+  orders: OrderService
+  purchases: PurchaseService
+  customers: CustomerService
+  settings: SettingsService
+  platform: PlatformService
+}

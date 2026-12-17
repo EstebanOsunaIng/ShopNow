@@ -1,0 +1,33 @@
+"use client"
+
+import { useState } from "react"
+import { toast } from "sonner"
+import { DomainError } from "@/lib/errors"
+
+/**
+ * Runs a (simulated) service call with pending state and user feedback.
+ * Domain errors are shown verbatim; unexpected errors get a generic message.
+ */
+export function useAction() {
+  const [pending, setPending] = useState(false)
+
+  async function run<T>(fn: () => Promise<T>, success?: string | ((result: T) => string)): Promise<T | undefined> {
+    setPending(true)
+    try {
+      const result = await fn()
+      if (success) toast.success(typeof success === "function" ? success(result) : success, { description: "Operación simulada en el prototipo." })
+      return result
+    } catch (error) {
+      if (error instanceof DomainError) toast.error(error.message)
+      else {
+        console.error(error)
+        toast.error("Ocurrió un error inesperado en la demostración.")
+      }
+      return undefined
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return { run, pending }
+}
