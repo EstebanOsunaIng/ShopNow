@@ -1,8 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-
-export type BackdropVariant = "ola" | "baldosas" | "puntos" | "linterna"
+import { useEffect, useRef } from "react"
 
 type Pointer = { x: number; y: number; active: boolean }
 
@@ -17,11 +15,13 @@ function readRgb(el: Element, name: string, fallback: string) {
 }
 
 /**
- * Interactive background for the auth screens, drawn on a canvas behind the
- * glass card. Reacts to the pointer (mouse or touch drag); without a pointer
- * it keeps a slow ambient motion, and it stays still with reduced motion.
+ * "Magnetic dots" background for the auth screens, inspired by the Dot Grid
+ * backgrounds on 21st.dev: a dot grid behind the glass card whose dots near
+ * the pointer grow, move aside and take the accent color. Follows the mouse
+ * or a touch drag; without a pointer a slow wandering focus keeps it alive,
+ * and with reduced motion it is drawn once and stays still.
  */
-export function AuthBackdrop({ variant }: { variant: BackdropVariant }) {
+export function AuthBackdrop() {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -31,7 +31,6 @@ export function AuthBackdrop({ variant }: { variant: BackdropVariant }) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const pointer: Pointer = { x: -9999, y: -9999, active: false }
     const smooth = { x: -9999, y: -9999 }
-    const tiles = new Map<string, number>()
     let ink = "40, 40, 40"
     let accent = "80, 110, 90"
     let w = 0
@@ -83,7 +82,7 @@ export function AuthBackdrop({ variant }: { variant: BackdropVariant }) {
       return smooth
     }
 
-    const drawPuntos = () => {
+    const drawDots = () => {
       const f = focus()
       const gap = 24
       const radius = 170
@@ -104,107 +103,26 @@ export function AuthBackdrop({ variant }: { variant: BackdropVariant }) {
       }
     }
 
-    const drawBaldosas = () => {
-      const f = focus()
-      const size = 56
-      const cols = Math.ceil(w / size)
-      const rows = Math.ceil(h / size)
-      const ox = (w - cols * size) / 2
-      const oy = (h - rows * size) / 2
-      const cx = Math.floor((f.x - ox) / size)
-      const cy = Math.floor((f.y - oy) / size)
-      if (cx >= 0 && cy >= 0 && cx < cols && cy < rows) tiles.set(`${cx}:${cy}`, 1)
-      ctx.strokeStyle = `rgba(${ink}, 0.07)`
-      ctx.lineWidth = 1
-      for (let i = 0; i <= cols; i++) {
-        ctx.beginPath()
-        ctx.moveTo(ox + i * size + 0.5, 0)
-        ctx.lineTo(ox + i * size + 0.5, h)
-        ctx.stroke()
-      }
-      for (let j = 0; j <= rows; j++) {
-        ctx.beginPath()
-        ctx.moveTo(0, oy + j * size + 0.5)
-        ctx.lineTo(w, oy + j * size + 0.5)
-        ctx.stroke()
-      }
-      for (const [key, life] of tiles) {
-        const [i, j] = key.split(":").map(Number)
-        ctx.fillStyle = `rgba(${accent}, ${life * 0.32})`
-        ctx.fillRect(ox + i * size + 1, oy + j * size + 1, size - 1, size - 1)
-        const next = life - 0.012
-        if (next <= 0) tiles.delete(key)
-        else tiles.set(key, next)
-      }
-    }
-
-    const drawOla = () => {
-      const f = focus()
-      const horizon = h * 0.38
-      const rows = 34
-      const cols = 70
-      for (let j = 0; j < rows; j++) {
-        const depth = j / (rows - 1) // 0 = far, 1 = near
-        const z = 0.08 + depth ** 1.8
-        const baseY = horizon + (h - horizon + 40) * depth ** 1.6
-        for (let i = 0; i < cols; i++) {
-          const u = i / (cols - 1) - 0.5
-          const x = w / 2 + u * w * (0.5 + z * 1.6)
-          const wave = Math.sin(i * 0.35 + t * 0.0012) * Math.cos(j * 0.4 + t * 0.0009) * 9 * z
-          const d = Math.hypot(x - f.x, baseY - f.y)
-          const hill = Math.max(0, 1 - d / 220) ** 2 * 34 * (0.4 + z)
-          const y = baseY + wave - hill
-          const k = hill / 40
-          ctx.fillStyle = k > 0.05 ? `rgba(${accent}, ${0.3 + k * 0.6})` : `rgba(${ink}, ${0.08 + depth * 0.22})`
-          ctx.beginPath()
-          ctx.arc(x, y, 0.5 + z * 1.4 + k, 0, Math.PI * 2)
-          ctx.fill()
-        }
-      }
-    }
-
-    const drawLinterna = () => {
-      const f = focus()
-      const gap = 34
-      // Fine grid that only shows inside the light.
-      ctx.save()
-      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 300)
-      g.addColorStop(0, `rgba(${accent}, 0.22)`)
-      g.addColorStop(0.5, `rgba(${accent}, 0.08)`)
-      g.addColorStop(1, `rgba(${accent}, 0)`)
-      ctx.fillStyle = g
-      ctx.fillRect(0, 0, w, h)
-      ctx.lineWidth = 1
-      for (let x = (w / 2) % gap; x < w; x += gap) {
-        for (let y = (h / 2) % gap; y < h; y += gap) {
-          const d = Math.hypot(x - f.x, y - f.y)
-          const k = Math.max(0, 1 - d / 280)
-          if (k <= 0) continue
-          ctx.strokeStyle = `rgba(${ink}, ${k * 0.22})`
-          ctx.beginPath()
-          ctx.moveTo(x - 4, y)
-          ctx.lineTo(x + 4, y)
-          ctx.moveTo(x, y - 4)
-          ctx.lineTo(x, y + 4)
-          ctx.stroke()
-        }
-      }
-      ctx.restore()
-    }
-
-    const draw = { puntos: drawPuntos, baldosas: drawBaldosas, ola: drawOla, linterna: drawLinterna }[variant]
     const frame = (now: number) => {
       t = now
       ctx.clearRect(0, 0, w, h)
-      draw()
+      drawDots()
       if (!reduced) raf = requestAnimationFrame(frame)
     }
 
+    // With reduced motion nothing loops, so repaint after a theme or size change.
+    const repaint = (update: () => void) => () => {
+      update()
+      if (reduced) frame(t)
+    }
+    const onTheme = repaint(readColors)
+    const onResize = repaint(resize)
+
     readColors()
     resize()
-    const themeObserver = new MutationObserver(readColors)
+    const themeObserver = new MutationObserver(onTheme)
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
-    window.addEventListener("resize", resize)
+    window.addEventListener("resize", onResize)
     window.addEventListener("pointermove", onMove, { passive: true })
     window.addEventListener("pointerdown", onMove, { passive: true })
     document.addEventListener("pointerleave", onLeave)
@@ -213,32 +131,14 @@ export function AuthBackdrop({ variant }: { variant: BackdropVariant }) {
     return () => {
       cancelAnimationFrame(raf)
       themeObserver.disconnect()
-      window.removeEventListener("resize", resize)
+      window.removeEventListener("resize", onResize)
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("pointerdown", onMove)
       document.removeEventListener("pointerleave", onLeave)
       window.removeEventListener("blur", onLeave)
     }
-  }, [variant])
-
-  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
-}
-
-const VARIANTS: BackdropVariant[] = ["ola", "baldosas", "puntos", "linterna"]
-
-/**
- * Temporary: lets the four options be tried with `?fondo=<variante>` before
- * one is chosen. Without the parameter it keeps today's static dot pattern.
- */
-export function AuthBackdropPreview() {
-  const [variant, setVariant] = useState<BackdropVariant | null>(null)
-  useEffect(() => {
-    const value = new URLSearchParams(window.location.search).get("fondo")
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the URL after hydration
-    if (value && (VARIANTS as string[]).includes(value)) setVariant(value as BackdropVariant)
   }, [])
-  if (variant) return <AuthBackdrop variant={variant} />
-  return (
-    <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(60,45,30,0.09)_1px,transparent_0)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-  )
+
+  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 size-full [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_85%)]" />
 }
+
