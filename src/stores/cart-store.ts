@@ -8,6 +8,9 @@ export interface CartLine {
 /** Storefront shopping carts, one per store slug (shared by catalog, product page and cart). */
 interface CartState {
   carts: Record<string, CartLine[]>
+  /** Simulated storefront session: e-mail of the shopper per store */
+  shoppers: Record<string, string | undefined>
+  setShopper: (slug: string, email: string | undefined) => void
   add: (slug: string, variantId: string, quantity: number) => void
   setQuantity: (slug: string, variantId: string, quantity: number) => void
   remove: (slug: string, variantId: string) => void
@@ -18,6 +21,8 @@ const EMPTY: CartLine[] = []
 
 export const useCartStore = create<CartState>()((set) => ({
   carts: {},
+  shoppers: {},
+  setShopper: (slug, email) => set((state) => ({ shoppers: { ...state.shoppers, [slug]: email } })),
   add: (slug, variantId, quantity) =>
     set((state) => {
       const lines = state.carts[slug] ?? []
