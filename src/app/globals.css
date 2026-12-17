@@ -4,34 +4,34 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * ShopNow design tokens · paleta "Arena y tinta".
- * Neutros cálidos de piedra + tinta casi negra (primario) + acento terracota (highlight)
- * + estados semánticos. Modo oscuro con la clase .dark en <html> (ver ThemeToggle).
+ * ShopNow design tokens.
+ * Modo claro "Salvia": neutros verde salvia + tinta verde oscura (primario) + acento salvia
+ * (highlight) + estados semánticos. Modo oscuro "Arena y tinta": piedra cálida + terracota. Modo oscuro con la clase .dark en <html> (ver ThemeToggle).
  * See docs/design-system.md.
  */
 :root {
   color-scheme: light;
   --radius: 0.5rem;
-  --background: #f5f2ec;
-  --foreground: #1d1b18;
-  --card: #fdfcfa;
-  --card-foreground: #1d1b18;
-  --popover: #fdfcfa;
-  --popover-foreground: #1d1b18;
-  --primary: #1d1b18;
-  --primary-foreground: #f5f2ec;
-  --secondary: #ece7df;
-  --secondary-foreground: #2a2723;
-  --muted: #eeeae3;
-  --muted-foreground: #6b655c;
-  --accent: #ebe5db;
-  --accent-foreground: #1d1b18;
+  --background: #e6e9e0;
+  --foreground: #1a201b;
+  --card: #f8f9f4;
+  --card-foreground: #1a201b;
+  --popover: #f8f9f4;
+  --popover-foreground: #1a201b;
+  --primary: #2c3a30;
+  --primary-foreground: #f4f6ef;
+  --secondary: #d3d9c6;
+  --secondary-foreground: #1f2a22;
+  --muted: #dde2d4;
+  --muted-foreground: #535c52;
+  --accent: #d4dbc8;
+  --accent-foreground: #1a201b;
   --destructive: oklch(0.55 0.2 27);
-  --border: #e4ded4;
-  --input: #d9d2c6;
-  --ring: #a8482a;
-  --highlight: #a8482a;
-  --highlight-soft: #f4e4da;
+  --border: #cfd5c3;
+  --input: #bfc7b1;
+  --ring: #4f6b57;
+  --highlight: #4f6b57;
+  --highlight-soft: #dce6da;
 
   --success: oklch(0.53 0.12 155);
   --success-soft: oklch(0.95 0.04 155);
@@ -49,11 +49,11 @@
   --chart-4: #f2a600;
   --chart-5: #ee7fac;
 
-  --sidebar: #f0ebe4;
-  --sidebar-foreground: #3a3631;
-  --sidebar-border: #e2dbd0;
-  --sidebar-accent: #e5ded3;
-  --sidebar-accent-foreground: #1d1b18;
+  --sidebar: #d9dfcf;
+  --sidebar-foreground: #253028;
+  --sidebar-border: #c8cfbb;
+  --sidebar-accent: #c8d1ba;
+  --sidebar-accent-foreground: #1a201b;
 
   /* Superadmin uses a dark navigation surface to separate it from store panels */
   --platform: #1c1a17;

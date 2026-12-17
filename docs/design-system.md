@@ -1,12 +1,12 @@
 # Sistema de diseño
 
-Los tokens están en `src/app/globals.css` (Tailwind CSS v4). Paleta "Arena y tinta", inspirada en tiendas como Aesop, ARKET y COS.
+Los tokens están en `src/app/globals.css` (Tailwind CSS v4). Modo claro con la paleta "Salvia" (basada en el tema Sage Garden de 21st.dev, con más contraste) y modo oscuro con la paleta "Arena y tinta", inspirada en tiendas como Aesop, ARKET y COS.
 
 ## Base
 
-- **Neutros**: tonos cálidos de piedra para fondo (`#f5f2ec`), tarjetas, bordes y texto secundario.
-- **Primario**: tinta casi negra (`#1d1b18`), usada en botones principales. En modo oscuro se invierte a crema.
-- **Highlight**: terracota (`--highlight`, `#a8482a`; `#e2865f` en oscuro) para enlaces, íconos de acento, foco e insignias destacadas. Usa `text-highlight` en vez de `text-primary` para acentos.
+- **Neutros**: en claro, verde salvia para fondo (`#e6e9e0`) y barra lateral (`#d9dfcf`), con tarjetas casi blancas (`#f8f9f4`) para que se separen del fondo. En oscuro, piedra cálida.
+- **Primario**: tinta verde oscura (`#2c3a30`), usada en botones principales. En modo oscuro se invierte a crema.
+- **Highlight**: salvia (`--highlight`, `#4f6b57`) en claro y terracota (`#e2865f`) en oscuro para enlaces, íconos de acento, foco e insignias destacadas. Usa `text-highlight` en vez de `text-primary` para acentos.
 - **Semánticos**: `success`, `warning`, `danger`, `info`, cada uno con variante `-soft` para fondos de insignias y avisos.
 - **Plataforma**: `--platform*`, tonos oscuros para la barra lateral del superadmin, para diferenciarla del panel de tienda.
 - **Tipografía**: Geist (interfaz), Geist Mono (códigos y SKU), Fraunces (titulares de la tienda virtual).
