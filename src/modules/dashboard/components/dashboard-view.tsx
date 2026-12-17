@@ -16,6 +16,7 @@ import { BarList, TrendChart } from "@/modules/reports/components/charts"
 import { computeKpis, dailySeries, delta, previousRange, topProducts } from "@/modules/reports/domain/analytics"
 import { stockLevel } from "@/modules/inventory/domain/stock"
 import { variantLabel, productPhoto } from "@/modules/products/domain/variants"
+import { ShareStoreButton } from "@/modules/storefront/components/share-store-link"
 import { ActivityFeed } from "./activity-feed"
 import { useCollection, useCurrentUser } from "@/stores/demo-store"
 import { ORDER_STATUS } from "@/config/labels"
@@ -31,7 +32,8 @@ export function DashboardView() {
   const orders = useCollection("orders")
   const activity = useCollection("activity")
   const user = useCurrentUser()
-  const storeName = useCollection("stores")[0]?.name ?? "tu tienda"
+  const store = useCollection("stores")[0]
+  const storeName = store?.name ?? "tu tienda"
 
   const data = useMemo(() => {
     const today = periodFromDays("today").range
@@ -65,7 +67,12 @@ export function DashboardView() {
       <PageHeader
         title={`Hola, ${user.name.split(" ")[0]}`}
         description={`Así va ${storeName}. Las cifras comparan el periodo elegido con el periodo anterior de igual duración.`}
-        actions={<PeriodFilter value={period} onChange={setPeriod} />}
+        actions={
+          <>
+            {store ? <ShareStoreButton slug={store.slug} storeName={store.name} /> : null}
+            <PeriodFilter value={period} onChange={setPeriod} />
+          </>
+        }
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border bg-card px-4 py-3 text-sm shadow-xs">

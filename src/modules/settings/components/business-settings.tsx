@@ -16,6 +16,7 @@ import { StoreMonogram } from "@/components/shared/brand"
 import { useCollection } from "@/stores/demo-store"
 import { useAction } from "@/hooks/use-action"
 import { services } from "@/services"
+import { ShareStoreLink } from "@/modules/storefront/components/share-store-link"
 import { SettingsNav } from "./settings-nav"
 
 const schema = z.object({
@@ -101,9 +102,8 @@ export function BusinessSettings() {
               </div>
             </Field>
           </Section>
-          <Section title="Tienda virtual">
-            <p className="text-sm text-muted-foreground">Dirección pública</p>
-            <p className="mt-0.5 font-mono text-sm">/shop/{store.slug}</p>
+          <Section title="Tienda virtual" description="Comparte el catálogo con tus clientes.">
+            <ShareStoreLink slug={store.slug} storeName={store.name} />
           </Section>
         </div>
       </div>
