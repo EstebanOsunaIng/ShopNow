@@ -1,6 +1,6 @@
 import { BrandLogo } from "@/components/shared/brand"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
-import { AuthBackdrop } from "@/modules/auth/components/auth-backdrop"
+import { AuthBackdropPreview } from "@/modules/auth/components/auth-backdrop"
 import { isBackendEnabled } from "@/lib/supabase/config"
 
 const HIGHLIGHTS = ["Inventario por talla y color", "Punto de venta y caja", "Pedidos en línea"]
@@ -17,7 +17,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         <div className="absolute -top-40 -left-32 size-[34rem] rounded-full bg-[oklch(0.7_0.07_150)] dark:bg-[oklch(0.72_0.11_45)] opacity-40 dark:opacity-25 blur-3xl motion-safe:animate-[auth-float_18s_ease-in-out_infinite]" />
         <div className="absolute top-1/3 -right-40 size-[30rem] rounded-full bg-[oklch(0.86_0.05_80)] opacity-60 dark:bg-[oklch(0.5_0.06_80)] dark:opacity-25 blur-3xl motion-safe:animate-[auth-float_22s_ease-in-out_infinite_reverse]" />
         <div className="absolute -bottom-48 left-1/4 size-[28rem] rounded-full bg-[oklch(0.78_0.06_130)] opacity-40 dark:opacity-15 blur-3xl motion-safe:animate-[auth-float_26s_ease-in-out_infinite]" />
-        <AuthBackdrop />
+        <AuthBackdropPreview />
       </div>
 
       <header className="flex items-center justify-between px-5 py-5 sm:px-10">
