@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 import { RouteSkeleton } from "@/components/shared/route-skeleton"
-import { PlatformStoreDetail } from "@/modules/platform/components/platform-store-detail"
+import { PlatformStoreDetail } from "@/modules/superadmin/components/platform-store-detail"
 import { platformStores } from "@/mocks/platform"
 
 export const metadata: Metadata = { title: "Tienda" }

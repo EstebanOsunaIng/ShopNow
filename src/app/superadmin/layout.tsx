@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { PlatformShell } from "@/modules/platform/components/platform-shell"
+import { PlatformShell } from "@/modules/superadmin/components/platform-shell"
 
 export const metadata: Metadata = { title: { default: "Plataforma", template: "%s · Plataforma ShopNow" } }
 

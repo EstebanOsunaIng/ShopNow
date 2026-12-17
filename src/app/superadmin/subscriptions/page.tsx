@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { SubscriptionsView } from "@/modules/platform/components/subscriptions-view"
+import { SubscriptionsView } from "@/modules/superadmin/components/subscriptions-view"
 
 export const metadata: Metadata = { title: "Suscripciones" }
 
