@@ -31,7 +31,7 @@ export async function downloadIntakeTemplate(): Promise<void> {
       columns: [{ width: 26 }, { width: 32 }, { width: 6 }, { width: 6 }, { width: 6 }, { width: 6 }, { width: 6 }, { width: 12 }, { width: 16 }],
     },
     { sheet: "Instrucciones", data: INSTRUCTIONS.map((line) => [line]), columns: [{ width: 120 }] },
-  ]).toFile("plantilla-ingreso-prendas.xlsx")
+  ]).toFile("borrador-ingreso-prendas.xlsx")
 }
 
 /** Reads the first sheet of an .xlsx file and interprets it. */

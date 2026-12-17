@@ -142,7 +142,7 @@ export function BulkIntake() {
     try {
       await downloadIntakeTemplate()
     } catch {
-      toast.error("No se pudo generar la plantilla.")
+      toast.error("No se pudo generar el borrador de Excel.")
     } finally {
       setDownloading(false)
     }
@@ -155,21 +155,28 @@ export function BulkIntake() {
       <Section
         title="Cargue masivo desde Excel"
         description="Una fila por prenda con su nombre, la foto (nombre del archivo) y las unidades de cada talla."
-        action={
-          <Button type="button" variant="outline" size="sm" onClick={template} disabled={downloading}>
-            {downloading ? <Loader2 className="animate-spin" /> : <Download />} Descargar plantilla
-          </Button>
-        }
       >
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           <StepCard
             step={1}
+            icon={Download}
+            title="Descarga el borrador"
+            detail="Excel con las columnas listas, dos filas de ejemplo e instrucciones. Llénalo y guárdalo."
+            done={false}
+            action={
+              <Button type="button" variant={file ? "outline" : "default"} size="sm" onClick={template} disabled={downloading}>
+                {downloading ? <Loader2 className="animate-spin" /> : <Download />} Descargar borrador de Excel
+              </Button>
+            }
+          />
+          <StepCard
+            step={2}
             icon={FileSpreadsheet}
             title={file ? file.name : "Sube el Excel"}
-            detail={sheet && !sheet.error ? `${sheet.garments.length} prendas encontradas` : "Archivo .xlsx con la plantilla llena."}
+            detail={sheet && !sheet.error ? `${sheet.garments.length} prendas encontradas` : "El borrador ya lleno (.xlsx)."}
             done={Boolean(sheet && !sheet.error)}
             action={
-              <Button type="button" variant={sheet && !sheet.error ? "outline" : "default"} size="sm" onClick={() => excelInput.current?.click()} disabled={reading || running}>
+              <Button type="button" variant="outline" size="sm" onClick={() => excelInput.current?.click()} disabled={reading || running}>
                 {reading ? <Loader2 className="animate-spin" /> : null}
                 {file ? "Cambiar archivo" : "Elegir Excel"}
               </Button>
@@ -177,7 +184,7 @@ export function BulkIntake() {
             onDropFiles={(files) => onExcel(files[0])}
           />
           <StepCard
-            step={2}
+            step={3}
             icon={Images}
             title={photos.size > 0 ? `${photos.size} fotos seleccionadas` : "Agrega las fotos"}
             detail={photos.size > 0 ? `${usedPhotos.size} coinciden con el Excel${unusedPhotos.length ? ` · ${unusedPhotos.length} sin usar` : ""}` : "Selecciona todas a la vez. Se relacionan por el nombre del archivo."}
@@ -268,7 +275,8 @@ interface StepCardProps {
   detail: string
   done: boolean
   action: React.ReactNode
-  onDropFiles: (files: FileList) => void
+  /** Steps that accept files by drag and drop. */
+  onDropFiles?: (files: FileList) => void
 }
 
 function StepCard({ step, icon: Icon, title, detail, done, action, onDropFiles }: StepCardProps) {
@@ -276,11 +284,13 @@ function StepCard({ step, icon: Icon, title, detail, done, action, onDropFiles }
   return (
     <div
       onDragOver={(e) => {
+        if (!onDropFiles) return
         e.preventDefault()
         setDragging(true)
       }}
       onDragLeave={() => setDragging(false)}
       onDrop={(e) => {
+        if (!onDropFiles) return
         e.preventDefault()
         setDragging(false)
         if (e.dataTransfer.files.length) onDropFiles(e.dataTransfer.files)

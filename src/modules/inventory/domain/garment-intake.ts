@@ -330,7 +330,7 @@ function looksLikeSize(header: string): boolean {
  */
 export function parseIntakeSheet(data: CellValue[][]): ParsedSheet {
   const headerIndex = data.findIndex((row) => row.some((cell) => headerKind(cellText(cell)) === "name"))
-  if (headerIndex < 0) return { garments: [], ignored: [], error: "No encontramos la columna \"Nombre prenda\". Usa la plantilla o revisa que la primera fila tenga los títulos." }
+  if (headerIndex < 0) return { garments: [], ignored: [], error: "No encontramos la columna \"Nombre prenda\". Usa el borrador de Excel o revisa que la primera fila tenga los títulos." }
   const header = data[headerIndex].map(cellText)
   const columns: { index: number; kind: keyof typeof HEADERS | "sizeColumn"; title: string }[] = []
   const ignored: string[] = []
