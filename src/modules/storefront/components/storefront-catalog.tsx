@@ -87,7 +87,7 @@ export function StorefrontCatalog({ slug, initialCategory }: { slug: string; ini
   const category = categories.find((c) => c.id === filters.categoryId)
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div className="shop-container py-8">
       <h1 className="font-display text-3xl font-semibold">{category?.name ?? "Catálogo"}</h1>
       <p className="mt-1 text-sm text-foreground/75">{category?.description ?? `Todas las prendas de ${store.name}.`}</p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -106,13 +106,13 @@ export function StorefrontCatalog({ slug, initialCategory }: { slug: string; ini
           </Select>
         </div>
       </div>
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[200px_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[200px_1fr] 2xl:grid-cols-[240px_1fr]">
         <aside className="hidden lg:block" aria-label="Filtros">{panel}</aside>
         <div>
           {results.length === 0 ? (
             <EmptyState title="No encontramos prendas con esos filtros" description="Prueba quitando algún filtro." action={<Button variant="outline" onClick={() => setFilters(EMPTY_FILTERS)}>Ver todo</Button>} />
           ) : (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4 xl:gap-x-6 2xl:grid-cols-5">
               {results.map((p) => <ProductCard key={p.id} product={p} variants={variants.filter((v) => v.productId === p.id)} availability={availability} slug={slug} />)}
             </div>
           )}

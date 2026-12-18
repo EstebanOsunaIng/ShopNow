@@ -119,7 +119,7 @@ export function StorefrontCart({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div className="shop-container py-8">
       <h1 className="font-display text-3xl font-semibold">Tu carrito</h1>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-8">

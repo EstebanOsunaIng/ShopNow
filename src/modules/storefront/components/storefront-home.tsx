@@ -14,8 +14,8 @@ import { productPhoto } from "@/modules/products/domain/variants"
 export function StorefrontHome({ slug }: { slug: string }) {
   const { store, products, variants, categories, availability } = useStorefront(slug)
   if (!store) return null
-  const featured = products.filter((p) => p.featured).slice(0, 4)
-  const newest = [...products].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4)
+  const featured = products.filter((p) => p.featured).slice(0, 5)
+  const newest = [...products].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5)
 
   if (products.length === 0) {
     return (
@@ -31,7 +31,7 @@ export function StorefrontHome({ slug }: { slug: string }) {
     <>
       <HeroWall store={store} slug={slug} products={products} />
 
-      <section className="mx-auto max-w-6xl px-4 sm:px-6" aria-labelledby="cats">
+      <section className="shop-container" aria-labelledby="cats">
         <h2 id="cats" className="font-display text-2xl font-semibold">Compra por categoría</h2>
         <div className="mt-4 flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-5 sm:overflow-visible">
           {categories.map((c) => {
@@ -46,17 +46,17 @@ export function StorefrontHome({ slug }: { slug: string }) {
         </div>
       </section>
 
-      <section className="mx-auto mt-14 max-w-6xl px-4 sm:px-6" aria-labelledby="featured">
+      <section className="shop-container mt-14" aria-labelledby="featured">
         <div className="flex items-end justify-between">
           <h2 id="featured" className="font-display text-2xl font-semibold">Favoritos de la casa</h2>
           <Link href={`/shop/${slug}/catalog`} className="text-sm underline-offset-4 hover:underline">Ver todo</Link>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 xl:grid-cols-5 xl:gap-x-6 [&>*:nth-child(5)]:hidden xl:[&>*:nth-child(5)]:block">
           {featured.map((p) => <ProductCard key={p.id} product={p} variants={variants.filter((v) => v.productId === p.id)} availability={availability} slug={slug} />)}
         </div>
       </section>
 
-      <section className="mx-auto mt-14 max-w-6xl px-4 sm:px-6">
+      <section className="shop-container mt-14">
         <div className="grid grid-cols-1 gap-6 rounded-lg bg-card p-6 ring-1 ring-foreground/5 sm:grid-cols-3 sm:p-8">
           {[
             { icon: ShoppingBag, title: "1. Elige tus prendas", text: "Selecciona talla, color y cantidad. Puedes revisar la disponibilidad en cada producto." },
@@ -72,9 +72,9 @@ export function StorefrontHome({ slug }: { slug: string }) {
         </div>
       </section>
 
-      <section id="new" className="mx-auto mt-14 max-w-6xl scroll-mt-24 px-4 sm:px-6" aria-labelledby="new-title">
+      <section id="new" className="shop-container mt-14 scroll-mt-24" aria-labelledby="new-title">
         <h2 id="new-title" className="font-display text-2xl font-semibold">Recién llegados</h2>
-        <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 xl:grid-cols-5 xl:gap-x-6 [&>*:nth-child(5)]:hidden xl:[&>*:nth-child(5)]:block">
           {newest.map((p) => <ProductCard key={p.id} product={p} variants={variants.filter((v) => v.productId === p.id)} availability={availability} slug={slug} badge={isNew(p, DEMO_NOW) ? "Nuevo" : undefined} />)}
         </div>
       </section>

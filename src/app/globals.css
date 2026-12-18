@@ -206,3 +206,23 @@
   animation: none;
   mix-blend-mode: normal;
 }
+
+/*
+ * Tienda virtual: contenedor común (cabecera, secciones y pie) para que todo quede
+ * alineado y aproveche las pantallas grandes sin estirarse sin límite.
+ */
+@utility shop-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1600px;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+  @media (width >= 96rem) {
+    padding-inline: 4rem;
+  }
+}

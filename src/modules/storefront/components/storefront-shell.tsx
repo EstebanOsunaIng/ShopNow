@@ -50,7 +50,7 @@ export function StorefrontShell({ slug, children }: { slug: string; children: Re
         {store.city ? `Envíos en ${store.city} y área metropolitana · ` : ""}Coordina tu pago por WhatsApp
       </div>
       <header className="sticky top-0 z-30 border-b border-foreground/5 bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <div className="shop-container flex h-16 items-center gap-3">
           <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMenuOpen(true)} aria-label="Abrir menú"><Menu /></Button>
           <Link href={base} className="font-display text-xl font-semibold tracking-tight sm:text-2xl">{store.name}</Link>
           <nav aria-label="Tienda" className="ml-8 hidden items-center gap-6 md:flex">
@@ -84,7 +84,7 @@ export function StorefrontShell({ slug, children }: { slug: string; children: Re
       </Sheet>
       <main className="flex-1">{children}</main>
       <footer className="mt-16 border-t border-foreground/5 bg-card">
-        <div className="mx-auto grid grid-cols-1 max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
+        <div className="shop-container grid grid-cols-1 gap-8 py-10 sm:grid-cols-3">
           <div>
             <p className="font-display text-lg font-semibold">{store.name}</p>
             <p className="mt-2 text-sm text-foreground/75">{store.tagline}</p>

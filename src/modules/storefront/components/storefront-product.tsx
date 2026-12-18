@@ -38,7 +38,7 @@ export function StorefrontProduct({ slug, id }: { slug: string; id: string }) {
   const inCart = cart.find((l) => l.variantId === variantId)?.quantity ?? 0
   const maxQty = selected ? Math.max((availability.get(selected.id) ?? 0) - inCart, 0) : 0
   const category = categories.find((c) => c.id === product.categoryId)
-  const related = products.filter((p) => p.categoryId === product.categoryId && p.id !== product.id).slice(0, 4)
+  const related = products.filter((p) => p.categoryId === product.categoryId && p.id !== product.id).slice(0, 5)
   const gallery = product.images.filter((img) => img.url || img.label === color || img.label === "Detalle")
   const shownImage = gallery[Math.min(image, gallery.length - 1)] ?? product.images[0]
   const singleSize = sizes.length === 1 && sizes[0].size === "Única"
@@ -54,13 +54,13 @@ export function StorefrontProduct({ slug, id }: { slug: string; id: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+    <div className="shop-container py-6">
       <nav aria-label="Ruta" className="mb-4 flex items-center gap-1 text-xs text-muted-foreground">
         <Link href={`/shop/${slug}`} className="hover:underline">Inicio</Link><ChevronRight className="size-3" aria-hidden />
         <Link href={`/shop/${slug}/catalog?cat=${category?.slug}`} className="hover:underline">{category?.name}</Link><ChevronRight className="size-3" aria-hidden />
         <span className="text-foreground/75">{product.name}</span>
       </nav>
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-16 2xl:grid-cols-[minmax(0,680px)_minmax(0,1fr)] 2xl:gap-24">
         <div>
           <GarmentArt glyph={product.glyph} tone={shownImage.tone} src={shownImage.url} label={`${product.name} ${shownImage.label}`} className="aspect-[4/5] w-full rounded-lg" />
           <div className="mt-3 grid grid-cols-5 gap-2">
@@ -71,7 +71,7 @@ export function StorefrontProduct({ slug, id }: { slug: string; id: string }) {
             ))}
           </div>
         </div>
-        <div>
+        <div className="lg:max-w-xl lg:pt-2">
           <h1 className="font-display text-3xl leading-tight font-semibold sm:text-4xl">{product.name}</h1>
           <p className="tabular mt-2 text-xl">{formatMoney(product.price)}</p>
           <p className="mt-4 leading-relaxed text-foreground/75">{product.description}</p>
@@ -124,7 +124,7 @@ export function StorefrontProduct({ slug, id }: { slug: string; id: string }) {
       {related.length > 0 ? (
         <section className="mt-16" aria-labelledby="related">
           <h2 id="related" className="font-display text-2xl font-semibold">También te puede gustar</h2>
-          <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 xl:grid-cols-5 xl:gap-x-6 [&>*:nth-child(5)]:hidden xl:[&>*:nth-child(5)]:block">
             {related.map((p) => <ProductCard key={p.id} product={p} variants={variants.filter((v) => v.productId === p.id)} availability={availability} slug={slug} />)}
           </div>
         </section>
