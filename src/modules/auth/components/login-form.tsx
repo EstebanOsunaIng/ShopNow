@@ -16,6 +16,12 @@ import { DemoNotice } from "@/components/shared/demo-notice"
 import { isBackendEnabled, supabase } from "@/lib/supabase/client"
 import { authErrorMessage } from "./auth-errors"
 import { useDemoStore } from "@/stores/demo-store"
+import { homeRouteFor } from "../home-route"
+
+/** Only same-site paths are accepted as `?next=` targets. */
+function safeNext(next: string | null): string | null {
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : null
+}
 
 const schema = z.object({
   email: z.email("Ingresa un correo válido."),
@@ -30,6 +36,8 @@ export function LoginForm() {
   const params = useSearchParams()
   const [show, setShow] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  // With a real backend, first check whether there is already a session.
+  const [checking, setChecking] = useState(isBackendEnabled)
   const { register, handleSubmit, setValue, control, formState: { errors, isSubmitting } } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: isBackendEnabled
@@ -38,10 +46,30 @@ export function LoginForm() {
   })
   const remember = useWatch({ control, name: "remember" })
 
-  // Clear any store data left in memory by a previous session in this tab.
+  // Clear any store data left in memory by a previous session in this tab,
+  // and send an already signed-in user straight to the area of their role.
   useEffect(() => {
-    if (isBackendEnabled) useDemoStore.getState().reset()
-  }, [])
+    if (!isBackendEnabled) return
+    useDemoStore.getState().reset()
+    let cancelled = false
+    void (async () => {
+      try {
+        const { data } = await supabase().auth.getSession()
+        const user = data.session?.user
+        if (user) {
+          const target = safeNext(params.get("next")) ?? (await homeRouteFor(user.id))
+          if (!cancelled) router.replace(target)
+          return
+        }
+      } catch (error) {
+        console.error(error)
+      }
+      if (!cancelled) setChecking(false)
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [params, router])
 
   async function onSubmit(values: Values) {
     setFormError(null)
@@ -50,13 +78,29 @@ export function LoginForm() {
       router.push("/select-store")
       return
     }
-    const { error } = await supabase().auth.signInWithPassword({ email: values.email, password: values.password })
+    const { data, error } = await supabase().auth.signInWithPassword({ email: values.email, password: values.password })
     if (error) {
       setFormError(authErrorMessage(error))
       return
     }
-    const next = params.get("next")
-    router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : "/select-store")
+    let target = safeNext(params.get("next"))
+    if (!target) {
+      try {
+        target = await homeRouteFor(data.user.id)
+      } catch (lookupError) {
+        console.error(lookupError)
+        target = "/select-store"
+      }
+    }
+    router.push(target)
+  }
+
+  if (checking) {
+    return (
+      <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
+        <Loader2 className="size-4 animate-spin" aria-hidden /> Verificando sesión…
+      </p>
+    )
   }
 
   return (

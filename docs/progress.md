@@ -21,6 +21,16 @@ Fase 1 · Análisis y diseño del backend (terminada): El modelo de datos, las p
 
 Reglas: si el nombre ya existe (sin importar mayúsculas ni tildes) se suman unidades a esa prenda y las tallas nuevas se agregan como variantes; las prendas nuevas reciben SKU automático y color "Único"; sin precio quedan inactivas. Las fotos se reducen a 1600 px en WebP en el navegador y se guardan en Supabase Storage (`product-images/<tienda>/<producto>/…`) con su fila en `product_images`. Cada prenda se guarda por separado: si una falla, las demás quedan guardadas y se informa cuál falló. No requirió migraciones.
 
+### Inicio según rol (2026-12-18)
+
+La raíz `/` ya no muestra la portada del prototipo con los tres accesos: redirige a `/login`. Tras iniciar sesión (o si ya hay sesión al abrir `/login`), cada persona llega a su área según su rol (`src/modules/auth/home-route.ts`):
+
+- Administrador de plataforma → `/superadmin`.
+- Propietaria o personal con una sola tienda activa → `/dashboard` de esa tienda; con varias tiendas → `/select-store`.
+- Clientes: no inician sesión; entran solo por el enlace que comparte cada tienda (`/shop/[slug]`).
+
+Las rutas siguen protegidas por `AdminGate` y `PlatformGate` (sin sesión → `/login?next=…`; sin rol de plataforma → acceso denegado) y, de fondo, por RLS en la base de datos.
+
 ## Estado por área (2026-12-17)
 
 | Área | Estado | Rutas |

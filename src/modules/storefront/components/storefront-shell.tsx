@@ -25,7 +25,7 @@ export function StorefrontShell({ slug, children }: { slug: string; children: Re
   if (!store) {
     return (
       <div className="flex min-h-dvh items-center justify-center p-6">
-        <EmptyState icon={Store} title="Tienda no encontrada" description="Revisa la dirección. Esta tienda no existe en la plataforma." action={<Button asChild variant="outline"><Link href="/">Ir al inicio</Link></Button>} />
+        <EmptyState icon={Store} title="Tienda no encontrada" description="Revisa el enlace que te compartió la tienda. Esta dirección no corresponde a ninguna tienda." />
       </div>
     )
   }
