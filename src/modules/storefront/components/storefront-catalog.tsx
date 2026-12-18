@@ -15,6 +15,7 @@ import { SIZE_ORDER } from "@/modules/products/domain/variants"
 import { EMPTY_FILTERS, filterCatalog, type CatalogFilters } from "../domain/catalog"
 import { useStorefront } from "./use-storefront"
 import { ProductCard } from "./product-card"
+import { productGridClass } from "./product-grid"
 import { cn } from "@/lib/utils"
 
 const PRICE_RANGES = [
@@ -23,11 +24,16 @@ const PRICE_RANGES = [
   { id: "gt200", label: "Más de $ 200.000", min: 200000, max: null },
 ]
 
+const FEW_PRODUCTS = 4
+const plural = (n: number) => `${n} ${n === 1 ? "producto" : "productos"}`
+
 export function StorefrontCatalog({ slug, initialCategory }: { slug: string; initialCategory?: string }) {
   const { store, products, variants, categories, availability } = useStorefront(slug)
   const [filters, setFilters] = useState<CatalogFilters>(() => ({ ...EMPTY_FILTERS, categoryId: categories.find((c) => c.slug === initialCategory)?.id ?? null }))
   const [mobileOpen, setMobileOpen] = useState(false)
 
+  // Con pocas prendas los filtros sobran: se ocultan y el catálogo usa todo el ancho.
+  const fewProducts = products.length <= FEW_PRODUCTS
   const results = useMemo(() => filterCatalog(products, variants, filters, normalize), [products, variants, filters])
   const sizes = useMemo(() => [...new Set(variants.map((v) => v.size))].sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b)), [variants])
   const colors = useMemo(() => [...new Map(variants.map((v) => [v.color, v.colorHex])).entries()], [variants])
@@ -92,9 +98,9 @@ export function StorefrontCatalog({ slug, initialCategory }: { slug: string; ini
       <p className="mt-1 text-sm text-foreground/75">{category?.description ?? `Todas las prendas de ${store.name}.`}</p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchInput value={filters.query} onChange={(query) => setFilters((f) => ({ ...f, query }))} placeholder="Buscar prendas" className="bg-card sm:w-72" />
-        <Button variant="outline" className="lg:hidden" onClick={() => setMobileOpen(true)}><SlidersHorizontal /> Filtros{activeCount ? ` (${activeCount})` : ""}</Button>
+        {fewProducts ? null : <Button variant="outline" className="lg:hidden" onClick={() => setMobileOpen(true)}><SlidersHorizontal /> Filtros{activeCount ? ` (${activeCount})` : ""}</Button>}
         <div className="flex items-center gap-2 sm:ml-auto">
-          <span className="text-sm text-muted-foreground">{results.length} productos</span>
+          <span className="text-sm text-muted-foreground">{plural(results.length)}</span>
           <Select value={filters.sort} onValueChange={(v) => setFilters((f) => ({ ...f, sort: v as CatalogFilters["sort"] }))}>
             <SelectTrigger className="w-44 bg-card" aria-label="Ordenar"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -106,13 +112,13 @@ export function StorefrontCatalog({ slug, initialCategory }: { slug: string; ini
           </Select>
         </div>
       </div>
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[200px_1fr] 2xl:grid-cols-[240px_1fr]">
-        <aside className="hidden lg:block" aria-label="Filtros">{panel}</aside>
+      <div className={cn("mt-6 grid grid-cols-1 gap-8", !fewProducts && "lg:grid-cols-[200px_1fr] 2xl:grid-cols-[240px_1fr]")}>
+        {fewProducts ? null : <aside className="hidden lg:block" aria-label="Filtros">{panel}</aside>}
         <div>
           {results.length === 0 ? (
             <EmptyState title="No encontramos prendas con esos filtros" description="Prueba quitando algún filtro." action={<Button variant="outline" onClick={() => setFilters(EMPTY_FILTERS)}>Ver todo</Button>} />
           ) : (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4 xl:gap-x-6 2xl:grid-cols-5">
+            <div className={productGridClass(results.length)}>
               {results.map((p) => <ProductCard key={p.id} product={p} variants={variants.filter((v) => v.productId === p.id)} availability={availability} slug={slug} />)}
             </div>
           )}
@@ -120,9 +126,9 @@ export function StorefrontCatalog({ slug, initialCategory }: { slug: string; ini
       </div>
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-xl bg-background">
-          <SheetHeader><SheetTitle>Filtros</SheetTitle><SheetDescription>{results.length} productos · desde {formatMoney(Math.min(...products.map((p) => p.price)))}</SheetDescription></SheetHeader>
+          <SheetHeader><SheetTitle>Filtros</SheetTitle><SheetDescription>{plural(results.length)} · desde {formatMoney(Math.min(...products.map((p) => p.price)))}</SheetDescription></SheetHeader>
           <div className="px-4">{panel}</div>
-          <SheetFooter><Button className="bg-[var(--brand)] text-white hover:bg-[var(--brand)]/90" onClick={() => setMobileOpen(false)}>Ver {results.length} productos</Button></SheetFooter>
+          <SheetFooter><Button className="bg-[var(--brand)] text-white hover:bg-[var(--brand)]/90" onClick={() => setMobileOpen(false)}>Ver {plural(results.length)}</Button></SheetFooter>
         </SheetContent>
       </Sheet>
     </div>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useMemo } from "react"
 import Link from "next/link"
 import { ArrowRight, Hand } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -28,7 +28,15 @@ const DRIFT = 4
  * tall at the edges. The wall drifts slowly, can be dragged or swiped with
  * inertia, pauses on hover/focus and stays still for reduced motion.
  */
-export function HeroWall({ store, slug, products }: HeroWallProps) {
+// Con pocas prendas el muro se vería vacío: se repiten hasta llenar el arco.
+const MIN_WALL_ITEMS = 12
+
+export function HeroWall({ store, slug, products: source }: HeroWallProps) {
+  const products = useMemo(() => {
+    if (source.length === 0 || source.length >= MIN_WALL_ITEMS) return source
+    const times = Math.ceil(MIN_WALL_ITEMS / source.length)
+    return Array.from({ length: times * source.length }, (_, i) => source[i % source.length])
+  }, [source])
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLLIElement | null)[]>([])
 
@@ -181,7 +189,7 @@ export function HeroWall({ store, slug, products }: HeroWallProps) {
         <ul className="absolute top-1/2 left-1/2 [transform-style:preserve-3d]">
           {products.map((p, i) => (
             <li
-              key={p.id}
+              key={`${p.id}-${i}`}
               ref={(el) => {
                 cardRefs.current[i] = el
               }}
