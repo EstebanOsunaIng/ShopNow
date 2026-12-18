@@ -47,6 +47,11 @@ export function BackendStorePicker() {
         const [memberships, platform] = await Promise.all([loadMemberships(user.id), isPlatformAdmin(user.id)])
         const meta = user.user_metadata as { store_name?: string; store_slug?: string }
         if (cancelled) return
+        // A platform admin without stores has nothing to pick: their area is /superadmin.
+        if (platform && memberships.length === 0) {
+          router.replace("/superadmin")
+          return
+        }
         setName(meta.store_name ?? "")
         setSlug(meta.store_slug ?? slugify(meta.store_name ?? ""))
         setView({ kind: "ready", memberships, platform })
