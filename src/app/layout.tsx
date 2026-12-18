@@ -10,10 +10,27 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 /** Display serif used only by public storefronts */
 const fraunces = Fraunces({ variable: "--font-display", subsets: ["latin"] })
 
+/** Absolute base for social preview URLs (og:image). On Vercel, the production domain. */
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: { default: "ShopNow · Gestión comercial para tiendas de ropa", template: "%s · ShopNow" },
   description: "Prototipo navegable: inventario, punto de venta, pedidos y tienda virtual para boutiques.",
   robots: { index: false, follow: false },
+  // Favicon, app icons and the social preview image live as files in src/app (favicon.ico, icon.png, apple-icon.png, opengraph-image.jpg, twitter-image.jpg).
+  openGraph: {
+    type: "website",
+    locale: "es_CO",
+    siteName: "ShopNow",
+    title: "ShopNow · Gestión comercial para tiendas de ropa",
+    description: "Inventario por talla y color, punto de venta, pedidos y tu tienda virtual en un solo lugar.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ShopNow · Gestión comercial para tiendas de ropa",
+    description: "Inventario por talla y color, punto de venta, pedidos y tu tienda virtual en un solo lugar.",
+  },
 }
 
 export const viewport: Viewport = {
