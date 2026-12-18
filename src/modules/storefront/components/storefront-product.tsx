@@ -13,6 +13,7 @@ import { formatMoney } from "@/lib/format"
 import { sortBySize } from "@/modules/products/domain/variants"
 import { useStorefront } from "./use-storefront"
 import { ProductCard } from "./product-card"
+import { productGridClass } from "./product-grid"
 import { cn } from "@/lib/utils"
 
 export function StorefrontProduct({ slug, id }: { slug: string; id: string }) {
@@ -124,7 +125,7 @@ export function StorefrontProduct({ slug, id }: { slug: string; id: string }) {
       {related.length > 0 ? (
         <section className="mt-16" aria-labelledby="related">
           <h2 id="related" className="font-display text-2xl font-semibold">También te puede gustar</h2>
-          <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 xl:grid-cols-5 xl:gap-x-6 [&>*:nth-child(5)]:hidden xl:[&>*:nth-child(5)]:block">
+          <div className={cn("mt-5", productGridClass(related.length, { maxCols5: true }))}>
             {related.map((p) => <ProductCard key={p.id} product={p} variants={variants.filter((v) => v.productId === p.id)} availability={availability} slug={slug} />)}
           </div>
         </section>

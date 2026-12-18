@@ -21,7 +21,7 @@ Los tokens están en `src/app/globals.css` (Tailwind CSS v4). Modo claro con la 
 
 ## Tienda virtual
 
-Todas las secciones de la tienda usan la utilidad `shop-container` (máximo 1600 px, márgenes que crecen con la pantalla) para que cabecera, contenido y pie queden alineados. Las grillas de productos pasan de 2 columnas en móvil a 3–4 en escritorio y 5 en pantallas grandes (≥ 1280 px). El panel admin usa un ancho máximo de 1600 px.
+Todas las secciones de la tienda usan la utilidad `shop-container` (máximo 1760 px, márgenes que crecen con la pantalla) para que cabecera, contenido y pie queden alineados. Las grillas de productos pasan de 2 columnas en móvil a 3–4 en escritorio y 5 en pantallas grandes (≥ 1280 px). El panel admin usa un ancho máximo de 1600 px. Con 4 prendas o menos (`productGridClass` en `product-grid.ts`) las tarjetas se agrandan y se centran; el catálogo oculta los filtros, el inicio oculta categorías vacías y no repite prendas entre "Favoritos" y "Recién llegados", y el muro 3D repite las prendas hasta llenarse.
 
 Cada tienda define `brandColor`. El layout lo expone como `--brand` y la tienda virtual lo usa en botones y fondos de acento. Para textos e íconos se usa `--brand-ink`, que en modo oscuro aclara el color de marca para conservar el contraste.
 
