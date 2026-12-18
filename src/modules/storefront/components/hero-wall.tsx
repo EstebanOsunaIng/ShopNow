@@ -176,7 +176,7 @@ export function HeroWall({ store, slug, products }: HeroWallProps) {
         aria-roledescription="carrusel"
         aria-label="Galería de productos. Desliza o usa las flechas para girar."
         tabIndex={0}
-        className="relative mx-auto mt-6 h-[300px] w-full max-w-[1400px] cursor-grab touch-pan-y overflow-hidden select-none [perspective:900px] active:cursor-grabbing focus-visible:outline-none sm:mt-4 sm:h-[440px] sm:[perspective:1300px]"
+        className="relative mx-auto mt-6 h-[300px] w-full max-w-[1600px] cursor-grab touch-pan-y overflow-hidden select-none [perspective:900px] active:cursor-grabbing focus-visible:outline-none sm:mt-4 sm:h-[440px] sm:[perspective:1300px]"
       >
         <ul className="absolute top-1/2 left-1/2 [transform-style:preserve-3d]">
           {products.map((p, i) => (

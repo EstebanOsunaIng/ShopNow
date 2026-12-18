@@ -21,6 +21,8 @@ Los tokens están en `src/app/globals.css` (Tailwind CSS v4). Modo claro con la 
 
 ## Tienda virtual
 
+Todas las secciones de la tienda usan la utilidad `shop-container` (máximo 1600 px, márgenes que crecen con la pantalla) para que cabecera, contenido y pie queden alineados. Las grillas de productos pasan de 2 columnas en móvil a 3–4 en escritorio y 5 en pantallas grandes (≥ 1280 px). El panel admin usa un ancho máximo de 1600 px.
+
 Cada tienda define `brandColor`. El layout lo expone como `--brand` y la tienda virtual lo usa en botones y fondos de acento. Para textos e íconos se usa `--brand-ink`, que en modo oscuro aclara el color de marca para conservar el contraste.
 
 El inicio usa `HeroWall`: titular con serifa sobre un muro 3D cóncavo de productos (inspirado en "Work Wall Hero" de 21st.dev, recreado sin código de terceros). Gira solo, se puede arrastrar o deslizar con inercia, se pausa al pasar el cursor o con foco, responde a las flechas del teclado y queda quieto con `prefers-reduced-motion`.
