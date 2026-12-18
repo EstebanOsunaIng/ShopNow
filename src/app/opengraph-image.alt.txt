@@ -1,0 +1,1 @@
+ShopNow: plataforma para tiendas de ropa. Inventario por talla y color, punto de venta, pedidos y tienda virtual.
