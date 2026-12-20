@@ -17,12 +17,13 @@ import { formatDateTime, formatMoney } from "@/lib/format"
 import { availableStock, RESERVING_STATUSES } from "@/modules/inventory/domain/stock"
 import { OrderActions } from "./order-actions"
 import { OrderTimeline } from "./order-timeline"
+import { OrderItemPhoto } from "./order-item-photo"
 
 export function OrderDetail({ id }: { id: string }) {
   const orders = useCollection("orders")
   const storeName = useCollection("stores")[0]?.name ?? "la tienda"
   const sales = useCollection("sales")
-  const { customerById, variantById, reserved, userById } = useLookups()
+  const { customerById, variantById, productById, reserved, userById } = useLookups()
   const order = orders.find((o) => o.id === id)
   if (!order) return <NotFoundState title="Pedido no encontrado" backHref="/orders" backLabel="Ver pedidos" />
   const customer = customerById.get(order.customerId)
@@ -55,6 +56,7 @@ export function OrderDetail({ id }: { id: string }) {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-16">Prenda</TableHead>
                   <TableHead>Producto</TableHead>
                   <TableHead className="text-right">Cant.</TableHead>
                   <TableHead className="hidden text-right sm:table-cell">Disponible</TableHead>
@@ -67,6 +69,7 @@ export function OrderDetail({ id }: { id: string }) {
                   const v = variantById.get(item.variantId)
                   return (
                     <TableRow key={item.variantId}>
+                      <TableCell className="w-16 py-2"><OrderItemPhoto item={item} product={productById.get(item.productId)} variant={v} /></TableCell>
                       <TableCell><Link href={`/products/${item.productId}`} className="font-medium hover:underline">{item.productName}</Link><p className="text-xs text-muted-foreground">{item.variantLabel}</p></TableCell>
                       <TableCell className="tabular text-right">{item.quantity}</TableCell>
                       <TableCell className="tabular hidden text-right text-muted-foreground sm:table-cell">{v ? `${v.stock} en stock` : "—"}</TableCell>
