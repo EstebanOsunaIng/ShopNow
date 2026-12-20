@@ -1,8 +1,9 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Check, LogOut, ShieldCheck, Store } from "lucide-react"
+import { Check, ExternalLink, LogOut, ShieldCheck, Store } from "lucide-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -16,12 +17,26 @@ import { useCollection, useCurrentUser, useDemoStore } from "@/stores/demo-store
 import { ROLE } from "@/config/labels"
 import { toast } from "sonner"
 import { isBackendEnabled, setActiveStoreId, supabase } from "@/lib/supabase/client"
+import { isPlatformAdmin } from "@/services/supabase/loader"
 
 export function UserMenu() {
   const user = useCurrentUser()
   const users = useCollection("users")
+  const store = useCollection("stores")[0]
   const setCurrentUser = useDemoStore((s) => s.setCurrentUser)
   const router = useRouter()
+  // In the demo every view is open; with the backend only platform admins see their panel.
+  const [platform, setPlatform] = useState(!isBackendEnabled)
+  const userId = user?.id
+
+  useEffect(() => {
+    if (!isBackendEnabled || !userId) return
+    let cancelled = false
+    isPlatformAdmin(userId)
+      .then((ok) => { if (!cancelled) setPlatform(ok) })
+      .catch(() => { if (!cancelled) setPlatform(false) })
+    return () => { cancelled = true }
+  }, [userId])
 
   async function signOut() {
     await supabase().auth.signOut()
@@ -69,9 +84,16 @@ export function UserMenu() {
         <DropdownMenuItem asChild>
           <Link href="/select-store"><Store /> Cambiar de tienda</Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/superadmin"><ShieldCheck /> Panel de plataforma</Link>
-        </DropdownMenuItem>
+        {store ? (
+          <DropdownMenuItem asChild>
+            <a href={`/shop/${store.slug}`} target="_blank" rel="noreferrer"><ExternalLink /> Ver mi tienda</a>
+          </DropdownMenuItem>
+        ) : null}
+        {platform ? (
+          <DropdownMenuItem asChild>
+            <Link href="/superadmin"><ShieldCheck /> Panel de plataforma</Link>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSeparator />
         {isBackendEnabled ? (
           <DropdownMenuItem onSelect={() => void signOut()}><LogOut /> Cerrar sesión</DropdownMenuItem>
